@@ -1,51 +1,53 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import SectionWrapper from './ui/section-wrapper'
-import TextReveal from './ui/text-reveal'
+import AgentSection from './ui/agent-section'
 import WordReveal from './ui/word-reveal'
 import SectionLabel from './ui/section-label'
-import CountUp from './ui/count-up'
 
 const ease: [number, number, number, number] = [0.22, 1, 0.36, 1]
 
 const PILLARS = [
-  { icon: '🤖', name: 'Automation Builder', desc: 'Designs AI-driven workflows and agents that cut out repetitive work' },
-  { icon: '💻', name: 'Tech-Literate', desc: 'Reads specs, stacks and APIs, and knows what engineering teams actually need' },
-  { icon: '🤝', name: 'Relationship Builder', desc: 'Builds genuine trust with candidates, hiring managers and stakeholders' },
-  { icon: '⚙️', name: 'Process-Driven', desc: 'Brings structure: SOPs, tracking and quality management thinking' },
-  { icon: '🎤', name: 'Communicator', desc: 'Public speaker, confident in rooms from campus to boardroom' },
+  { icon: '🤖', name: 'Automation Builder', desc: 'Designs AI-driven workflows and agents that cut out repetitive work.', tag: 'core' },
+  { icon: '💻', name: 'Tech-Literate', desc: 'Reads specs, stacks and APIs, and knows what engineering teams actually need.' },
+  { icon: '🤝', name: 'Relationship Builder', desc: 'Builds genuine trust with candidates, hiring managers and stakeholders.' },
+  { icon: '⚙️', name: 'Process-Driven', desc: 'Brings structure: SOPs, tracking and quality management thinking.' },
+  { icon: '🎤', name: 'Communicator', desc: 'Public speaker, confident in rooms from campus to boardroom.' },
 ]
 
 const SKILLS = [
   {
     group: 'Automation & AI',
+    code: 'AI',
     items: [
-      { name: 'Workflow Automation', level: 85 },
       { name: 'AI Tool Integration', level: 88 },
+      { name: 'Workflow Automation', level: 85 },
       { name: 'Python Scripting', level: 80 },
       { name: 'Process Automation (RPA)', level: 78 },
     ],
   },
   {
     group: 'Talent & HR',
+    code: 'HR',
     items: [
+      { name: 'JD Analysis', level: 92 },
       { name: 'Talent Acquisition', level: 88 },
       { name: 'Campus Recruitment', level: 82 },
-      { name: 'JD Analysis', level: 92 },
       { name: 'Boolean Search', level: 78 },
     ],
   },
   {
     group: 'Operations',
+    code: 'OPS',
     items: [
-      { name: 'Quality Management (ISO)', level: 75 },
       { name: 'Stakeholder Management', level: 80 },
+      { name: 'Quality Management (ISO)', level: 75 },
       { name: 'Process Design', level: 72 },
     ],
   },
   {
     group: 'Communication',
+    code: 'COM',
     items: [
       { name: 'Public Speaking', level: 88 },
       { name: 'Corporate Relations', level: 85 },
@@ -54,371 +56,330 @@ const SKILLS = [
   },
 ]
 
-const pillarContainer = {
-  hidden: {},
-  show: { transition: { staggerChildren: 0.09, delayChildren: 0.1 } },
+const EDUCATION = [
+  {
+    degree: 'BE, Computer Science & Engineering',
+    short: 'BE CSE',
+    school: 'Mepco Schlenk Engineering College',
+    year: '2020 – 2024',
+    highlights: ['DBMS', 'Software Engineering'],
+    note: 'The engineering half: how systems, data and software fit together.',
+  },
+  {
+    degree: 'MBA, Human Resources',
+    short: 'MBA HR',
+    school: 'PES University, Bengaluru',
+    year: '2024 – 2026',
+    highlights: ['Talent Acquisition', 'OB & HR Analytics', 'Summit Head'],
+    note: 'The people half: how hiring, teams and organisations really work.',
+  },
+]
+
+const TOOLS_A = ['Python', 'n8n', 'Zapier', 'LLM APIs', 'AI Agents', 'Next.js', 'FastAPI', 'Webhooks & APIs']
+const TOOLS_B = ['LinkedIn Recruiter', 'Boolean & X-Ray', 'ATS Systems', 'MS Excel', 'Google Workspace', 'JD Writing', 'Interview Coordination', 'Canva']
+
+const BRING = [
+  'Automation-first mindset: scripts and AI agents over manual work',
+  'Tech fluency: reads specs and JDs like an engineer',
+  'Python and AI tool integration for real workflows',
+  'Structured ops thinking and clear documentation',
+  'Genuine care for people, not just process',
+]
+const LOOKING = [
+  'Space to build and ship automation systems end to end',
+  'Teams that value tech and people thinking together',
+  'Room to keep learning AI agents and workflow tools',
+  'Mentorship from experienced automation and AI engineers',
+  'A culture that values impact over busywork',
+]
+
+const STYLE = [
+  { label: 'Fast Learner', icon: '⚡', desc: 'Picks up a new tool by building something small with it the same week.' },
+  { label: 'Detail-Oriented', icon: '🔍', desc: 'Checks the edge cases a recruiter or a candidate will actually hit.' },
+  { label: 'Collaborative', icon: '🤝', desc: 'Builds with the people who will use the thing, not just for them.' },
+  { label: 'Data-Informed', icon: '📊', desc: 'Starts from the numbers: time spent, drop-offs, response rates.' },
+  { label: 'Empathetic', icon: '❤️', desc: 'Remembers that every row in a hiring sheet is a person waiting.' },
+  { label: 'Async-Friendly', icon: '💬', desc: 'Writes things down so work keeps moving across time zones.' },
+  { label: 'Structured Thinker', icon: '🧩', desc: 'Breaks messy processes into clear, automatable steps.' },
+  { label: 'Ownership Mindset', icon: '🎯', desc: 'Ships it, documents it and stays around to fix it.' },
+]
+
+const linkStyle: React.CSSProperties = {
+  color: 'var(--text)',
+  fontWeight: 500,
+  textDecoration: 'underline',
+  textDecorationColor: 'rgba(var(--accent-rgb), .45)',
+  textUnderlineOffset: '3px',
 }
 
-const pillarItem = {
-  hidden: { opacity: 0, y: 24, scale: 0.95 },
-  show: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.55, ease } },
-}
-
-const skillContainer = {
-  hidden: {},
-  show: { transition: { staggerChildren: 0.1, delayChildren: 0.05 } },
-}
-
-const skillItem = {
-  hidden: { opacity: 0, x: -16 },
-  show: { opacity: 1, x: 0, transition: { duration: 0.5, ease } },
+function Meter({ level, delay }: { level: number; delay: number }) {
+  const lit = Math.round(level / 10)
+  return (
+    <span className="meter" aria-hidden="true">
+      {Array.from({ length: 10 }, (_, i) => (
+        <motion.i
+          key={i}
+          className={i < lit ? 'on' : undefined}
+          initial={{ opacity: 0.15, scaleY: 0.4 }}
+          whileInView={{ opacity: i < lit ? 1 : 0.18, scaleY: 1 }}
+          viewport={{ once: true, margin: '-30px' }}
+          transition={{ duration: 0.3, delay: delay + i * 0.045, ease }}
+        />
+      ))}
+    </span>
+  )
 }
 
 export default function About() {
   return (
-    <SectionWrapper id="about">
+    <AgentSection id="about">
       <SectionLabel>About</SectionLabel>
 
-      <h2
-        className="font-fraunces"
-        style={{ fontSize: 'clamp(1.8rem, 4vw, 2.6rem)', fontWeight: 400, lineHeight: 1.1, letterSpacing: '-.02em', marginBottom: 28 }}
-      >
-        <WordReveal text={"The automation engineer\nwho still speaks HR."} />
-      </h2>
+      {/* ── Intro: heading + Venn ── */}
+      <div className="about-intro">
+        <div>
+          <h2 className="font-fraunces section-title" data-agent="h2.title">
+            <WordReveal text={'The automation engineer\nwho still speaks HR.'} />
+          </h2>
 
-      <TextReveal delay={0.12}>
-        <div
-          style={{
-            padding: '20px 24px',
-            background: 'rgba(var(--accent-rgb), 0.07)',
-            border: '1px solid rgba(var(--accent-rgb), 0.20)',
-            borderRadius: 10,
-            marginBottom: 28,
-            maxWidth: 600,
-          }}
-        >
-          <p style={{ fontSize: '.88rem', fontWeight: 400, color: 'var(--text)', lineHeight: 1.75 }}>
-            <strong style={{ color: 'var(--accent)' }}>The rare combination:</strong>{' '}
-            Most automation engineers have never sat in a hiring conversation. Most HR professionals can&apos;t read a system design document. I sit in between, with a BE in Computer Science and an MBA in HR, so I understand both worlds deeply. I put that instinct to work daily, building automation systems at my job, and using AI coding tools to design and build things myself, including this very portfolio.
+          <p className="about-lede" data-agent="p.lede">
+            Most automation engineers have never sat in a hiring conversation. Most HR professionals can&apos;t read a system
+            design document. <strong>I sit in between</strong>, with a BE in Computer Science and an MBA in HR, and I build
+            for both.
           </p>
-        </div>
-      </TextReveal>
 
-      <TextReveal delay={0.16}>
-        <p style={{ fontSize: '1rem', fontWeight: 300, color: 'var(--text-2)', lineHeight: 1.8, maxWidth: 560, marginBottom: 40 }}>
-          Currently working as an <strong style={{ color: 'var(--text)', fontWeight: 500 }}>AI Automation Engineer</strong> at{' '}
-          <a href="https://netconnectglobal.com" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--text)', fontWeight: 500, textDecoration: 'underline', textDecorationColor: 'var(--line)', textUnderlineOffset: '3px' }}>
-            Netconnect Global (NCG)
-          </a>
-          , building automation workflows and AI-driven systems. I completed my internship at{' '}
-          <a href="https://4gd.ai" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--text)', fontWeight: 500, textDecoration: 'underline', textDecorationColor: 'var(--line)', textUnderlineOffset: '3px' }}>
-            4Good.AI
-          </a>{' '}
-          as a Project Management Intern, and before that worked in corporate relations and placement at{' '}
-          <a href="https://pes.edu" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--text)', fontWeight: 500, textDecoration: 'underline', textDecorationColor: 'var(--line)', textUnderlineOffset: '3px' }}>
-            PES University
-          </a>
-          &apos;s placement cell, managing recruiter relationships end-to-end.
-        </p>
-      </TextReveal>
-
-      <motion.div
-        variants={pillarContainer}
-        initial="hidden"
-        whileInView="show"
-        viewport={{ once: true, margin: '0px' }}
-        className="pillar-grid-responsive"
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))',
-          gap: 14,
-          marginBottom: 48,
-        }}
-      >
-        {PILLARS.map(p => (
-          <motion.div
-            key={p.name}
-            variants={pillarItem}
-            whileHover={{ y: -3, transition: { duration: 0.2 } }}
-            className="pillar-card"
-            style={{
-              padding: '18px 20px',
-              background: 'var(--bg-card)',
-              border: '1px solid var(--line)',
-              borderRadius: 10,
-            }}
-          >
-            <div style={{ fontSize: '1.1rem', marginBottom: 8, fontWeight: 600 }}>{p.icon}</div>
-            <div style={{ fontSize: '.78rem', fontWeight: 500, letterSpacing: '.04em', textTransform: 'uppercase', color: 'var(--text)', marginBottom: 4 }}>
-              {p.name}
-            </div>
-            <div style={{ fontSize: '.8rem', color: 'var(--text-2)', fontWeight: 300, lineHeight: 1.5 }}>
-              {p.desc}
-            </div>
-          </motion.div>
-        ))}
-      </motion.div>
-
-      <SectionLabel style={{ marginBottom: 16 }}>Core Skills</SectionLabel>
-
-      <motion.div
-        variants={skillContainer}
-        initial="hidden"
-        whileInView="show"
-        viewport={{ once: false, margin: '-40px' }}
-        className="skills-grid-responsive"
-        style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 14 }}
-      >
-        {SKILLS.map(s => (
-          <motion.div
-            key={s.group}
-            variants={skillItem}
-            style={{
-              background: 'var(--bg-card)',
-              border: '1px solid var(--line)',
-              borderRadius: 10,
-              padding: '20px 22px',
-            }}
-          >
-            <div style={{ fontSize: '.7rem', fontWeight: 500, letterSpacing: '.1em', textTransform: 'uppercase', color: 'var(--accent)', marginBottom: 14 }}>
-              {s.group}
-            </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-              {s.items.map((item, idx) => (
-                <div key={item.name}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 5 }}>
-                    <span style={{ fontSize: '.84rem', fontWeight: 300, color: 'var(--text-2)' }}>
-                      {item.name}
-                    </span>
-                    <span style={{ fontSize: '.68rem', fontWeight: 500, color: 'var(--text-3)', fontVariantNumeric: 'tabular-nums' }}>
-                      <CountUp target={item.level} duration={900} />%
-                    </span>
-                  </div>
-                  <div style={{ height: 3, borderRadius: 99, background: 'var(--line)', overflow: 'hidden' }}>
-                    <motion.div
-                      initial={{ width: 0 }}
-                      whileInView={{ width: `${item.level}%` }}
-                      viewport={{ once: false, margin: '-20px' }}
-                      transition={{ duration: 0.9, delay: idx * 0.08, ease: [0.22, 1, 0.36, 1] }}
-                      style={{
-                        height: '100%',
-                        borderRadius: 99,
-                        background: `linear-gradient(90deg, var(--accent), var(--accent-2))`,
-                      }}
-                    />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </motion.div>
-        ))}
-      </motion.div>
-
-      <SectionLabel style={{ marginTop: 48, marginBottom: 16 }}>Education</SectionLabel>
-      <motion.div
-        variants={pillarContainer}
-        initial="hidden"
-        whileInView="show"
-        viewport={{ once: true, margin: '0px' }}
-        style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14, marginBottom: 48 }}
-        className="edu-grid-responsive"
-      >
-        {[
-          {
-            degree: 'MBA - Human Resources',
-            school: 'PES University, Bengaluru',
-            year: '2024 - 2026',
-            badge: 'Completed',
-            icon: 'MBA',
-            highlights: ['Talent Acquisition', 'OB & HR Analytics', 'Summit Head'],
-          },
-          {
-            degree: 'BE - Computer Science & Engineering',
-            school: 'Mepco Schlenk Engineering College',
-            year: '2020 - 2024',
-            badge: 'Completed',
-            icon: 'CSE',
-            highlights: ['DBMS', 'Software Engineering'],
-          },
-        ].map(edu => (
-          <motion.div
-            key={edu.degree}
-            variants={pillarItem}
-            whileHover={{ y: -3, transition: { duration: 0.2 } }}
-            style={{
-              background: 'var(--bg-card)',
-              border: '1px solid var(--line)',
-              borderRadius: 12,
-              padding: '22px 24px',
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 12 }}>
-              <span style={{ fontSize: '.95rem', fontWeight: 700 }}>{edu.icon}</span>
-              <span
-                style={{
-                  fontSize: '.65rem',
-                  fontWeight: 600,
-                  letterSpacing: '.06em',
-                  textTransform: 'uppercase',
-                  padding: '3px 10px',
-                  borderRadius: 20,
-                  background: 'rgba(var(--accent-rgb), 0.12)',
-                  color: 'var(--accent)',
-                  border: '1px solid rgba(var(--accent-rgb), 0.25)',
-                }}
-              >
-                {edu.badge}
+          <ol className="about-path" data-agent="ol.path">
+            <li>
+              <span className="about-path-when font-mono">now</span>
+              <span>
+                <strong>AI Automation Engineer</strong> at{' '}
+                <a href="https://netconnectglobal.com" target="_blank" rel="noopener noreferrer" style={linkStyle}>
+                  Netconnect Global
+                </a>
+                , building the sourcing, content and screening tools TA teams use daily.
               </span>
-            </div>
-            <div style={{ fontSize: '.95rem', fontWeight: 500, color: 'var(--text)', marginBottom: 4, lineHeight: 1.3 }}>
-              {edu.degree}
-            </div>
-            <div style={{ fontSize: '.8rem', color: 'var(--text-2)', marginBottom: 4 }}>{edu.school}</div>
-            <div style={{ fontSize: '.72rem', color: 'var(--text-3)', marginBottom: 14, fontVariantNumeric: 'tabular-nums' }}>{edu.year}</div>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-              {edu.highlights.map(h => (
-                <span key={h} style={{ fontSize: '.68rem', padding: '2px 9px', borderRadius: 20, background: 'var(--bg)', border: '1px solid var(--line)', color: 'var(--text-3)' }}>
-                  {h}
-                </span>
-              ))}
-            </div>
-          </motion.div>
-        ))}
-      </motion.div>
+            </li>
+            <li>
+              <span className="about-path-when font-mono">before</span>
+              <span>
+                Project Management Intern at{' '}
+                <a href="https://4gd.ai" target="_blank" rel="noopener noreferrer" style={linkStyle}>
+                  4Good.AI
+                </a>
+                .
+              </span>
+            </li>
+            <li>
+              <span className="about-path-when font-mono">earlier</span>
+              <span>
+                Corporate relations and placements at{' '}
+                <a href="https://pes.edu" target="_blank" rel="noopener noreferrer" style={linkStyle}>
+                  PES University
+                </a>
+                , managing recruiter relationships end to end.
+              </span>
+            </li>
+          </ol>
+        </div>
 
-      <SectionLabel style={{ marginBottom: 16 }}>Tools & Platforms</SectionLabel>
-      <motion.div
-        variants={pillarContainer}
-        initial="hidden"
-        whileInView="show"
-        viewport={{ once: true, margin: '0px' }}
-        style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginBottom: 48 }}
-      >
-        {[
-          'Python', 'n8n / Zapier', 'AI Tools & LLMs', 'Automation Tools',
-          'MS Excel', 'Google Workspace',
-          'LinkedIn Recruiter', 'Boolean Search', 'ATS Systems',
-          'JD Writing', 'Interview Coordination', 'Canva',
-        ].map((tool, i) => (
-          <motion.span
-            key={tool}
-            variants={pillarItem}
-            whileHover={{ scale: 1.06, transition: { duration: 0.15 } }}
-            style={{
-              fontSize: '.78rem',
-              fontWeight: 400,
-              padding: '7px 16px',
-              borderRadius: 20,
-              background: 'var(--bg-card)',
-              border: '1px solid var(--line)',
-              color: i < 4 ? 'var(--accent)' : 'var(--text-2)',
-              borderColor: i < 4 ? 'rgba(var(--accent-rgb), 0.35)' : 'var(--line)',
-              cursor: 'default',
-            }}
-          >
-            {tool}
-          </motion.span>
-        ))}
-      </motion.div>
-
-      <SectionLabel style={{ marginBottom: 16 }}>Fit at a Glance</SectionLabel>
-      <motion.div
-        variants={pillarContainer}
-        initial="hidden"
-        whileInView="show"
-        viewport={{ once: true, margin: '0px' }}
-        style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14, marginBottom: 48 }}
-        className="fit-grid-responsive"
-      >
-        {[
-          {
-            title: 'What I bring',
-            accent: true,
-            items: [
-              'Automation-first mindset - scripts & AI agents over manual work',
-              'Tech fluency - reads specs and JDs like an engineer',
-              'Python & AI tool integration for real workflows',
-              'Structured ops thinking & clear documentation',
-              'Genuine care for people, not just process',
-            ],
-          },
-          {
-            title: "What I'm looking for",
-            accent: false,
-            items: [
-              'Space to build and ship automation systems end-to-end',
-              'Teams that value tech and people thinking together',
-              'Room to keep learning AI agents & workflow tools',
-              'Mentorship from experienced automation & AI engineers',
-              'Culture that values impact over busywork',
-            ],
-          },
-        ].map(col => (
+        <div className="venn" data-agent="svg.venn" aria-label="Engineering and People overlap: that overlap is where I work">
           <motion.div
-            key={col.title}
-            variants={pillarItem}
-            style={{
-              background: 'var(--bg-card)',
-              border: col.accent ? '1px solid rgba(var(--accent-rgb), 0.3)' : '1px solid var(--line)',
-              borderRadius: 12,
-              padding: '22px 24px',
-            }}
+            className="venn-c venn-tech"
+            initial={{ x: '-22%' }}
+            whileInView={{ x: '0%' }}
+            viewport={{ once: true, margin: '-60px' }}
+            transition={{ duration: 1.1, ease }}
           >
-            <div style={{ fontSize: '.7rem', fontWeight: 600, letterSpacing: '.1em', textTransform: 'uppercase', marginBottom: 16, color: col.accent ? 'var(--accent)' : 'var(--text-3)' }}>
-              {col.title}
+            <span className="venn-t">Engineering</span>
+            <span className="venn-s font-mono">BE CSE · Python · AI agents</span>
+          </motion.div>
+          <motion.div
+            className="venn-c venn-people"
+            initial={{ x: '22%' }}
+            whileInView={{ x: '0%' }}
+            viewport={{ once: true, margin: '-60px' }}
+            transition={{ duration: 1.1, ease }}
+          >
+            <span className="venn-t">People</span>
+            <span className="venn-s font-mono">MBA HR · TA · Ops</span>
+          </motion.div>
+          <motion.div
+            className="venn-me"
+            initial={{ opacity: 0, scale: 0.6 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            viewport={{ once: true, margin: '-60px' }}
+            transition={{ duration: 0.6, delay: 0.9, ease }}
+          >
+            <span className="font-fraunces">me</span>
+          </motion.div>
+        </div>
+      </div>
+
+      {/* ── Strengths bento ── */}
+      <div className="pillar-bento">
+        {PILLARS.map((p, i) => (
+          <div key={p.name} className={`pillar spot${i === 0 ? ' pillar-lead' : ''}`} data-agent={`div.${p.name.split(' ')[0].toLowerCase()}`}>
+            <span className="pillar-icon" aria-hidden="true">{p.icon}</span>
+            <h3>{p.name}</h3>
+            <p>{p.desc}</p>
+            {p.tag && <span className="pillar-tag font-mono">primary</span>}
+          </div>
+        ))}
+      </div>
+
+      {/* ── Core skills ── */}
+      <SectionLabel style={{ marginTop: 72 }}>Core Skills</SectionLabel>
+      <div className="skill-board">
+        {SKILLS.map((s, gi) => (
+          <div key={s.group} className="skill-card spot" data-agent={`div.skills-${s.code.toLowerCase()}`}>
+            <div className="skill-card-head">
+              <span className="skill-code font-mono">{s.code}</span>
+              <h3>{s.group}</h3>
+              <span className="skill-count font-mono">{s.items.length} skills</span>
             </div>
-            <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
-              {col.items.map(item => (
-                <li key={item} style={{ display: 'flex', alignItems: 'flex-start', gap: 10, fontSize: '.84rem', color: 'var(--text-2)', lineHeight: 1.5 }}>
-                  <span style={{ color: col.accent ? 'var(--accent)' : 'var(--text-3)', marginTop: 2, flexShrink: 0 }}>
-                    {col.accent ? '✦' : '→'}
-                  </span>
-                  {item}
+            <ul>
+              {s.items.map((item, i) => (
+                <li key={item.name}>
+                  <span className="skill-name">{item.name}</span>
+                  <Meter level={item.level} delay={gi * 0.05 + i * 0.08} />
+                  <span className="skill-val font-mono">{item.level}</span>
                 </li>
               ))}
             </ul>
-          </motion.div>
+          </div>
         ))}
-      </motion.div>
+      </div>
 
-      <SectionLabel style={{ marginBottom: 16 }}>Working Style</SectionLabel>
-      <motion.div
-        variants={pillarContainer}
-        initial="hidden"
-        whileInView="show"
-        viewport={{ once: true, margin: '0px' }}
-        style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}
-      >
-        {[
-          { label: 'Fast Learner', icon: '⚡' },
-          { label: 'Detail-Oriented', icon: '🔍' },
-          { label: 'Collaborative', icon: '🤝' },
-          { label: 'Data-Informed', icon: '📊' },
-          { label: 'Empathetic', icon: '❤️' },
-          { label: 'Async-Friendly', icon: '💬' },
-          { label: 'Structured Thinker', icon: '🧩' },
-          { label: 'Ownership Mindset', icon: '🎯' },
-        ].map(tag => (
-          <motion.div
-            key={tag.label}
-            variants={pillarItem}
-            whileHover={{ y: -2, scale: 1.04, transition: { duration: 0.15 } }}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 7,
-              padding: '8px 16px',
-              borderRadius: 20,
-              background: 'var(--bg-card)',
-              border: '1px solid var(--line)',
-              cursor: 'default',
-            }}
-          >
-            <span style={{ fontSize: '.72rem', fontWeight: 700 }}>{tag.icon}</span>
-            <span style={{ fontSize: '.78rem', fontWeight: 400, color: 'var(--text-2)' }}>{tag.label}</span>
-          </motion.div>
+      {/* ── Education rail ── */}
+      <SectionLabel style={{ marginTop: 72 }}>Education</SectionLabel>
+      <div className="edu-rail">
+        <motion.span
+          className="edu-line"
+          aria-hidden="true"
+          initial={{ scaleX: 0 }}
+          whileInView={{ scaleX: 1 }}
+          viewport={{ once: true, margin: '-80px' }}
+          transition={{ duration: 1.2, ease }}
+        />
+        {EDUCATION.map((e, i) => (
+          <article key={e.degree} className="edu-stop" data-agent={`article.${e.short.toLowerCase().replace(' ', '-')}`}>
+            <span className="edu-node" aria-hidden="true">
+              <span>{i + 1}</span>
+            </span>
+            <div className="edu-card spot">
+              <span className="edu-watermark font-fraunces" aria-hidden="true">{e.short.split(' ')[0]}</span>
+              <div className="edu-top">
+                <span className="edu-year font-mono">{e.year}</span>
+                <span className="edu-badge">Completed</span>
+              </div>
+              <h3>{e.degree}</h3>
+              <p className="edu-school">{e.school}</p>
+              <p className="edu-note">{e.note}</p>
+              <div className="edu-tags">
+                {e.highlights.map(h => (
+                  <span key={h}>{h}</span>
+                ))}
+              </div>
+            </div>
+          </article>
         ))}
-      </motion.div>
-    </SectionWrapper>
+      </div>
+
+      {/* ── Tools marquee ── */}
+      <SectionLabel style={{ marginTop: 72 }}>Tools &amp; Platforms</SectionLabel>
+      <div className="tool-rows" data-agent="div.toolbelt">
+        <span className="sr-only">{[...TOOLS_A, ...TOOLS_B].join(', ')}</span>
+        {[TOOLS_A, TOOLS_B].map((row, r) => (
+          <div key={r} className={`tool-row${r ? ' is-reverse' : ''}`} aria-hidden="true">
+            <div className="tool-track">
+              {[...row, ...row].map((t, i) => (
+                <span key={i} className={`tool-chip${r === 0 ? ' is-tech' : ''}`}>
+                  {t}
+                </span>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* ── Fit report ── */}
+      <SectionLabel style={{ marginTop: 72 }}>Fit at a Glance</SectionLabel>
+      <div className="fit-report" data-agent="div.fit_report">
+        <div className="fit-head font-mono">
+          <span className="flow-dots" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+          </span>
+          <span>fit_report · AI Automation × People</span>
+          <span className="fit-status">● 5 / 5 matched</span>
+        </div>
+        <div className="fit-body">
+          <div className="fit-score" aria-hidden="true">
+            <svg viewBox="0 0 120 120">
+              <circle cx="60" cy="60" r="50" className="fit-ring-bg" />
+              <motion.circle
+                cx="60"
+                cy="60"
+                r="50"
+                className="fit-ring"
+                initial={{ pathLength: 0 }}
+                whileInView={{ pathLength: 1 }}
+                viewport={{ once: true, margin: '-60px' }}
+                transition={{ duration: 1.4, ease }}
+              />
+            </svg>
+            <span className="fit-score-v font-fraunces">5/5</span>
+            <span className="fit-score-l font-mono">requirements met</span>
+          </div>
+          <div className="fit-col">
+            <h3 className="font-mono">what_i_bring</h3>
+            <ul>
+              {BRING.map((b, i) => (
+                <motion.li
+                  key={b}
+                  initial={{ opacity: 0, x: -10 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true, margin: '-30px' }}
+                  transition={{ duration: 0.4, delay: 0.2 + i * 0.12, ease }}
+                >
+                  <span className="fit-check" aria-hidden="true">✓</span>
+                  {b}
+                </motion.li>
+              ))}
+            </ul>
+          </div>
+          <div className="fit-col is-looking">
+            <h3 className="font-mono">looking_for</h3>
+            <ul>
+              {LOOKING.map((b, i) => (
+                <motion.li
+                  key={b}
+                  initial={{ opacity: 0, x: -10 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true, margin: '-30px' }}
+                  transition={{ duration: 0.4, delay: 0.5 + i * 0.12, ease }}
+                >
+                  <span className="fit-check" aria-hidden="true">→</span>
+                  {b}
+                </motion.li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      {/* ── Working style ── */}
+      <SectionLabel style={{ marginTop: 72 }}>Working Style</SectionLabel>
+      <ul className="style-grid">
+        {STYLE.map((s, i) => (
+          <li key={s.label} className="style-tile spot" tabIndex={0} data-agent={i < 4 ? `li.${s.label.split(' ')[0].toLowerCase()}` : undefined}>
+            <span className="style-icon" aria-hidden="true">{s.icon}</span>
+            <span className="style-label">{s.label}</span>
+            <span className="style-desc">{s.desc}</span>
+          </li>
+        ))}
+      </ul>
+    </AgentSection>
   )
 }

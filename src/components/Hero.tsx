@@ -8,7 +8,6 @@ import AnimatedCTA from './ui/animated-cta'
 import useDeviceProfile from './ui/use-device-profile'
 import AgentBuild from './ui/agent-build'
 import AsciiPortrait from './ui/ascii-portrait'
-import { useMotionPaused } from './ui/motion-pause'
 
 const ease: [number, number, number, number] = [0.22, 1, 0.36, 1]
 
@@ -73,12 +72,10 @@ export default function Hero() {
   const disableHeavyMotion = isMobile || prefersReducedMotion
   const disableMouseParallax = isTouch || isTablet || disableHeavyMotion
 
-  const motionPaused = useMotionPaused()
   useEffect(() => {
-    if (motionPaused) return
     const t = setInterval(() => setRoleIdx(i => (i + 1) % ROLES.length), 2800)
     return () => clearInterval(t)
-  }, [motionPaused])
+  }, [])
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -289,7 +286,7 @@ export default function Hero() {
         </motion.div>
       </motion.div>
 
-      <AgentBuild containerRef={sectionRef} />
+      <AgentBuild containerRef={sectionRef} waitForIntro grid />
 
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 2.2, duration: 0.8 }} className="scroll-hint" style={{ position: 'absolute', bottom: 28, left: '50%', transform: 'translateX(-50%)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, zIndex: 1, pointerEvents: 'none' }}>
         <span style={{ fontSize: '.6rem', color: 'var(--text-3)', letterSpacing: '.14em', textTransform: 'uppercase', fontWeight: 400 }}>

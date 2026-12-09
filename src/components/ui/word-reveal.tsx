@@ -29,19 +29,16 @@ export default function WordReveal({ text, className, style }: Props) {
       {/* screen readers get the sentence once, not line fragments */}
       <span className="sr-only">{lines.join(' ')}</span>
       <span aria-hidden="true" style={{ display: 'block' }}>
-        {lines.map((line, i) =>
-          reduced ? (
-            <span key={i} style={{ display: 'block' }}>{line}</span>
-          ) : (
-            <Line key={i} line={line} index={i} count={lines.length} progress={scrollYProgress} />
-          ),
-        )}
+        {lines.map((line, i) => (
+          <Line key={i} line={line} index={i} count={lines.length} progress={scrollYProgress} still={!!reduced} />
+        ))}
       </span>
     </span>
   )
 }
 
-function Line({ line, index, count, progress }: { line: string; index: number; count: number; progress: MotionValue<number> }) {
+// Same markup on server and client either way (no hydration mismatch); `still` just drops the motion.
+function Line({ line, index, count, progress, still }: { line: string; index: number; count: number; progress: MotionValue<number>; still: boolean }) {
   // Lines overlap: each one takes 70% of the range, starting a little after the previous.
   const span = 0.7
   const start = count > 1 ? (index / (count - 1)) * (1 - span) : 0
@@ -52,7 +49,9 @@ function Line({ line, index, count, progress }: { line: string; index: number; c
 
   return (
     <span className="line-mask">
-      <motion.span style={{ display: 'inline-block', y, rotate, opacity, transformOrigin: '0% 100%' }}>{line}</motion.span>
+      <motion.span style={still ? { display: 'inline-block' } : { display: 'inline-block', y, rotate, opacity, transformOrigin: '0% 100%' }}>
+        {line}
+      </motion.span>
     </span>
   )
 }

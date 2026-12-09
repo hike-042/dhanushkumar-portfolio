@@ -5,7 +5,8 @@ import { motion, AnimatePresence } from 'framer-motion'
 import SectionLabel from './ui/section-label'
 import WordReveal from './ui/word-reveal'
 import useDeviceProfile from './ui/use-device-profile'
-import { useMotionPaused } from './ui/motion-pause'
+import AgentSection from './ui/agent-section'
+import GithubPanel from './ui/github-panel'
 
 const ease: [number, number, number, number] = [0.22, 1, 0.36, 1]
 
@@ -21,45 +22,53 @@ interface Flow {
   id: string
   name: string
   blurb: string
+  before: string
+  after: string
   steps: Step[]
 }
 
-/* Illustrative flows: the kind of people-process automation I design. */
+/* The three kinds of tools I build for TA teams at NCG, shown as simplified flows. */
 const FLOWS: Flow[] = [
   {
-    id: 'screening',
-    name: 'Candidate screening',
-    blurb: 'Applications get read, matched against the JD and summarised, so the recruiter spends their time on the conversation, not the inbox.',
+    id: 'ats-scoring',
+    name: 'ATS scoring engine',
+    blurb: 'Every résumé is parsed and scored against the JD’s must-haves, so recruiters start from a ranked shortlist instead of a pile.',
+    before: 'Recruiters read every résumé top to bottom to find the few that fit.',
+    after: 'They start from a ranked list and spend their time on the best candidates.',
     steps: [
-      { kind: 'trigger', label: 'New application', log: 'webhook: application.received' },
-      { kind: 'ai', label: 'Parse résumé', log: 'llm.extract(skills, experience, notice)' },
-      { kind: 'logic', label: 'Match to JD', log: 'score = match(profile, jd.must_haves)' },
-      { kind: 'human', label: 'Recruiter review', log: 'await recruiter.approve(shortlist)' },
-      { kind: 'action', label: 'Update ATS + reply', log: 'ats.update(); mail.send(next_steps)' },
+      { kind: 'trigger', label: 'Résumé received', log: 'webhook: application.received' },
+      { kind: 'ai', label: 'Parse + extract', log: 'llm.extract(skills, years, notice, location)' },
+      { kind: 'logic', label: 'Score vs JD', log: 'score = weigh(profile, jd.must_haves, jd.nice_to_haves)' },
+      { kind: 'human', label: 'Recruiter review', log: 'await recruiter.review(ranked_shortlist)' },
+      { kind: 'action', label: 'Update ATS + reply', log: 'ats.update(stage); mail.send(next_steps)' },
     ],
   },
   {
-    id: 'scheduling',
-    name: 'Interview scheduling',
-    blurb: 'No more five-email threads to find a slot: availability is checked, options are proposed, and reminders go out automatically.',
+    id: 'sourcing',
+    name: 'Boolean / X-Ray sourcing',
+    blurb: 'Paste a JD and get ready-to-run Boolean and X-Ray search strings, so sourcing starts in minutes, not an afternoon.',
+    before: 'Each recruiter hand-wrote search strings, and the good ones lived in personal notes.',
+    after: 'Strong strings are generated in seconds and saved for the whole team to reuse.',
     steps: [
-      { kind: 'trigger', label: 'Shortlisted', log: 'event: candidate.shortlisted' },
-      { kind: 'logic', label: 'Check calendars', log: 'calendar.freebusy(panel, 5d)' },
-      { kind: 'ai', label: 'Draft invite', log: 'llm.write(invite, tone="warm")' },
-      { kind: 'human', label: 'Candidate picks slot', log: 'await candidate.confirm(slot)' },
-      { kind: 'action', label: 'Invite + reminders', log: 'calendar.create(); remind(-24h, -1h)' },
+      { kind: 'trigger', label: 'JD pasted', log: 'input: jd.text' },
+      { kind: 'ai', label: 'Pull titles + skills', log: 'llm.extract(titles, skills, synonyms, locations)' },
+      { kind: 'logic', label: 'Build search strings', log: 'boolean(); xray("site:linkedin.com/in")' },
+      { kind: 'human', label: 'Recruiter tunes it', log: 'await recruiter.tweak(strings)' },
+      { kind: 'action', label: 'Save to library', log: 'library.save(role, strings)' },
     ],
   },
   {
-    id: 'onboarding',
-    name: 'New-joiner onboarding',
-    blurb: 'Day one should feel like a welcome, not paperwork. Accounts, checklists and intros run in the background.',
+    id: 'linkedin-content',
+    name: 'LinkedIn content system',
+    blurb: 'A weekly brief turns into on-brand hiring posts, checked and queued, so the employer brand stays active without the scramble.',
+    before: 'Hiring posts went out when someone found the time, in five different voices.',
+    after: 'A steady, on-brand weekly rhythm, with a person approving every post.',
     steps: [
-      { kind: 'trigger', label: 'Offer accepted', log: 'event: offer.accepted' },
-      { kind: 'action', label: 'Create accounts', log: 'workspace.provision(email, tools)' },
-      { kind: 'logic', label: 'Docs checklist', log: 'track(documents, due="day-1")' },
-      { kind: 'human', label: 'Buddy intro', log: 'await buddy.assign(team)' },
-      { kind: 'ai', label: 'Day-1 welcome pack', log: 'llm.compose(welcome, role, team)' },
+      { kind: 'trigger', label: 'Weekly brief', log: 'cron: monday 09:00 · brief.load()' },
+      { kind: 'ai', label: 'Draft posts', log: 'llm.write(posts, voice="brand", roles)' },
+      { kind: 'logic', label: 'Check hooks + length', log: 'lint(hook, length, hashtags<=3)' },
+      { kind: 'human', label: 'TA lead approves', log: 'await lead.approve(drafts)' },
+      { kind: 'action', label: 'Schedule + track', log: 'queue.schedule(); track(reach, comments)' },
     ],
   },
 ]
@@ -88,7 +97,7 @@ const PRINCIPLES = [
 ]
 
 // Pin the canvas only where it fits on screen beside the page header.
-const PIN_QUERY = '(min-width: 900px) and (min-height: 640px)'
+const PIN_QUERY = '(min-width: 900px) and (min-height: 760px)'
 function subscribePin(cb: () => void) {
   const mq = window.matchMedia(PIN_QUERY)
   mq.addEventListener('change', cb)
@@ -98,12 +107,11 @@ const getPin = () => window.matchMedia(PIN_QUERY).matches
 const getPinServer = () => false
 const PIN_TOP = 88
 
-const STACK = ['Python', 'n8n', 'Zapier', 'LLM APIs', 'AI Agents', 'Google Workspace', 'Excel / Sheets', 'Webhooks & APIs']
+const STACK = ['Python', 'FastAPI', 'n8n', 'LLM APIs', 'AI Agents', 'Next.js', 'Google Workspace', 'Webhooks & APIs']
 
 export default function Automation() {
   const { prefersReducedMotion: osReduced } = useDeviceProfile()
-  const paused = useMotionPaused()
-  const prefersReducedMotion = osReduced || paused
+  const prefersReducedMotion = osReduced
   const [flowIdx, setFlowIdx] = useState(0)
   const [active, setActive] = useState(0)
   const flow = FLOWS[flowIdx]
@@ -157,18 +165,15 @@ export default function Automation() {
   }
 
   return (
-    <section id="automation" className="site-section">
+    <AgentSection id="automation">
       <SectionLabel>How I Build</SectionLabel>
 
-      <h2
-        className="font-fraunces"
-        style={{ fontSize: 'clamp(1.8rem, 4vw, 2.6rem)', fontWeight: 400, lineHeight: 1.1, letterSpacing: '-.02em', marginBottom: 16 }}
-      >
-        <WordReveal text={'Automations with\na human in the loop.'} delay={0.07} />
+      <h2 className="font-fraunces section-title" data-agent="h2.title">
+        <WordReveal text={'Automations with\na human in the loop.'} />
       </h2>
-      <p style={{ fontSize: '1rem', fontWeight: 300, color: 'var(--text-2)', lineHeight: 1.8, maxWidth: 620, marginBottom: 36 }}>
-        I&apos;ve done the recruiting and coordination work by hand, so I know where the hours go. These example flows show the kind of
-        people-process automation I design: AI handles the repetitive parts, and people keep the judgement calls.
+      <p className="section-sub" data-agent="p.sub">
+        I&apos;ve done the recruiting and coordination work by hand, so I know where the hours go. At NCG I build the tools TA teams
+        use every day. Here is how three of them work, simplified: AI does the repetitive parts, and people keep the judgement calls.
       </p>
 
       <div
@@ -177,7 +182,7 @@ export default function Automation() {
       >
       <div ref={stickyRef} className="flow-sticky">
       {/* ── Flow tabs ── */}
-      <div className="flow-tabs" role="tablist" aria-label="Example automation flows">
+      <div className="flow-tabs" role="tablist" aria-label="Automation tools" data-agent="nav.tabs">
         {FLOWS.map((f, i) => (
           <button
             key={f.id}
@@ -195,7 +200,7 @@ export default function Automation() {
       </div>
 
       {/* ── Canvas ── */}
-      <div className="flow-canvas">
+      <div className="flow-canvas" data-agent="div.canvas">
         <div className="flow-canvas-head font-mono">
           <span className="flow-dots" aria-hidden="true"><i /><i /><i /></span>
           <span>workflows / {flow.id}.flow</span>
@@ -250,6 +255,18 @@ export default function Automation() {
               ))}
               {done && <div className="log-done">✓ done · handed back to a human, with the busywork already finished</div>}
             </div>
+
+            <div className={`flow-shift${done ? ' is-done' : ''}`}>
+              <div className="flow-shift-col">
+                <span className="flow-shift-k font-mono">before</span>
+                <p>{flow.before}</p>
+              </div>
+              <span className="flow-shift-arrow" aria-hidden="true">→</span>
+              <div className="flow-shift-col is-after">
+                <span className="flow-shift-k font-mono">after</span>
+                <p>{flow.after}</p>
+              </div>
+            </div>
           </motion.div>
         </AnimatePresence>
       </div>
@@ -264,7 +281,8 @@ export default function Automation() {
         {PRINCIPLES.map((p, i) => (
           <motion.div
             key={p.title}
-            className="principle-card"
+            className="principle-card spot"
+            data-agent={`div.principle-${i + 1}`}
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: '-40px' }}
@@ -277,12 +295,14 @@ export default function Automation() {
       </div>
 
       {/* ── Stack ── */}
-      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 28 }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 28 }} data-agent="div.toolbelt">
         <span className="font-mono" style={{ fontSize: '.72rem', color: 'var(--text-3)', marginRight: 6 }}>toolbelt:</span>
         {STACK.map(t => (
           <span key={t} className="stack-chip">{t}</span>
         ))}
       </div>
-    </section>
+
+      <GithubPanel />
+    </AgentSection>
   )
 }

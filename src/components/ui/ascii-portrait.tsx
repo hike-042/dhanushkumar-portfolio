@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
-import { useMotionPaused } from './motion-pause'
 
 /**
  * Renders the portrait as ASCII on a canvas laid over the photo.
@@ -11,7 +10,7 @@ import { useMotionPaused } from './motion-pause'
  * 2. X-ray: on a fine pointer, a spotlight around the cursor shows the ASCII
  *    "machine view" of the photo underneath.
  *
- * Skipped entirely with prefers-reduced-motion or when motion is paused.
+ * Skipped entirely with prefers-reduced-motion.
  */
 
 const RAMP = ' .,:;-=+*cxo#%@'
@@ -59,14 +58,6 @@ function buildGrid(img: HTMLImageElement, w: number, h: number, posY: number): G
 
 export default function AsciiPortrait({ src, posY = 0.2 }: { src: string; posY?: number }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  const paused = useMotionPaused()
-  const pausedRef = useRef(paused)
-
-  useEffect(() => {
-    pausedRef.current = paused
-    if (paused) canvasRef.current?.classList.remove('is-decoding', 'is-xray')
-  }, [paused])
-
   useEffect(() => {
     const canvas = canvasRef.current
     const frame = canvas?.parentElement
@@ -125,7 +116,7 @@ export default function AsciiPortrait({ src, posY = 0.2 }: { src: string; posY?:
     }
 
     function decode() {
-      if (running || pausedRef.current || !grid) return
+      if (running || !grid) return
       running = true
       const n = grid.cols * grid.rows
       const reveal = new Float32Array(n)
@@ -158,7 +149,7 @@ export default function AsciiPortrait({ src, posY = 0.2 }: { src: string; posY?:
     // X-ray spotlight on fine pointers.
     const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches
     const onMove = (e: PointerEvent) => {
-      if (pausedRef.current || canvas!.classList.contains('is-decoding')) return
+      if (canvas!.classList.contains('is-decoding')) return
       const r = frame!.getBoundingClientRect()
       canvas!.style.setProperty('--mx', `${e.clientX - r.left}px`)
       canvas!.style.setProperty('--my', `${e.clientY - r.top}px`)
