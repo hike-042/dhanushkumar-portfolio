@@ -14,10 +14,12 @@ const WORDS = TEXT.split(' ').map(w => ({ text: w.replace(/\*/g, ''), hot: w.inc
 function Word({ text, hot, i, n, progress }: { text: string; hot: boolean; i: number; n: number; progress: MotionValue<number> }) {
   const a = i / n
   const b = (i + 1.6) / n
-  const opacity = useTransform(progress, [a * 0.85, b * 0.85], [0.14, 1])
-  const y = useTransform(progress, [a * 0.85, b * 0.85], [6, 0])
+  // Words not reached yet are fully hidden; each one rises in and sharpens as you scroll to it.
+  const opacity = useTransform(progress, [a * 0.85, b * 0.85], [0, 1])
+  const y = useTransform(progress, [a * 0.85, b * 0.85], [14, 0])
+  const filter = useTransform(progress, [a * 0.85, b * 0.85], ['blur(6px)', 'blur(0px)'])
   return (
-    <motion.span className={`mn-w${hot ? ' is-hot' : ''}`} style={{ opacity, y }}>
+    <motion.span className={`mn-w${hot ? ' is-hot' : ''}`} style={{ opacity, y, filter }}>
       {text}
     </motion.span>
   )
