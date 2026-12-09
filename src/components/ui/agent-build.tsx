@@ -249,7 +249,7 @@ export default function AgentBuild({ containerRef }: { containerRef: React.RefOb
                 exit={{ opacity: 0, y: -6 }}
                 transition={{ duration: 0.2, ease }}
               >
-                <span className="agent-spinner" /> 4 agents building this page…
+                <span className="agent-spinner" /> 4 agents building<span className="agent-status-long"> this page</span>…
               </motion.span>
             ) : (
               <motion.button

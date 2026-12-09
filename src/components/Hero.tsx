@@ -152,8 +152,17 @@ export default function Hero() {
         {/* ── LEFT: identity + pitch ── */}
         <motion.div className="hero-copy" style={{ minWidth: 0, y: textY, willChange: 'transform' }}>
           <motion.div variants={block} className="hero-badge" data-agent="span.status" data-agent-order="1">
-            <span className="status-dot" />
-            <span>AI Automation Engineer<span className="hero-badge-org"> · Netconnect Global</span></span>
+            <span className="badge-flow" aria-hidden="true">
+              <i className="badge-node is-human" />
+              <i className="badge-node is-ai" />
+              <i className="badge-node is-human" />
+              <i className="badge-packet" />
+            </span>
+            <span className="badge-text">
+              <span className="badge-k">now</span>
+              <span className="badge-v">building AI workflows</span>
+              <span className="badge-at">@ <span className="hero-badge-org">Netconnect Global</span><span className="hero-badge-short">NCG</span></span>
+            </span>
           </motion.div>
 
           <motion.h1 variants={block} className="font-fraunces hero-name" data-agent="h1.hero-name" data-agent-order="2">

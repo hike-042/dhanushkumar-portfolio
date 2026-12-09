@@ -948,17 +948,86 @@ body {
 .hero-badge {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
-  padding: 7px 16px;
+  gap: 12px;
+  max-width: 100%;
+  padding: 6px 14px 6px 6px;
   margin-bottom: 28px;
-  border-radius: 999px;
-  background: rgba(var(--accent-rgb), 0.10);
-  border: 1px solid rgba(var(--accent-rgb), 0.28);
-  font-size: .74rem;
-  font-weight: 500;
-  letter-spacing: .08em;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.08), rgba(255,255,255,0.02));
+  border: 1px solid rgba(var(--accent-rgb), 0.22);
+  backdrop-filter: blur(8px);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: .76rem;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.badge-flow {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 58px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 8px;
+  background: rgba(0,0,0,0.35);
+  border: 1px solid var(--line);
+  flex-shrink: 0;
+}
+.badge-flow::before {
+  content: '';
+  position: absolute;
+  left: 12px; right: 12px; top: 50%;
+  height: 1px;
+  background: linear-gradient(90deg, #f5b84a66, rgba(var(--accent-rgb), .6), #f5b84a66);
+}
+.badge-node {
+  position: relative;
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  z-index: 1;
+}
+.badge-node.is-human { background: #f5b84a; box-shadow: 0 0 6px #f5b84a88; }
+.badge-node.is-ai {
+  width: 9px; height: 9px; border-radius: 2px;
+  background: var(--accent);
+  box-shadow: 0 0 8px rgba(var(--accent-rgb), .8);
+  animation: badge-ai 2.4s ease-in-out infinite;
+}
+.badge-packet {
+  position: absolute;
+  top: 50%; left: 10px;
+  width: 4px; height: 4px; margin-top: -2px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 6px #fff, 0 0 10px var(--accent);
+  z-index: 2;
+  animation: badge-packet 2.4s cubic-bezier(.6,0,.4,1) infinite;
+}
+@keyframes badge-packet {
+  0%   { transform: translateX(0);    opacity: 0; }
+  10%  { opacity: 1; }
+  45%, 55% { transform: translateX(17px); opacity: 1; }
+  90%  { opacity: 1; }
+  100% { transform: translateX(34px); opacity: 0; }
+}
+@keyframes badge-ai {
+  0%, 40%, 60%, 100% { transform: rotate(0) scale(1); }
+  50% { transform: rotate(45deg) scale(1.25); }
+}
+.badge-text { display: inline-flex; align-items: baseline; gap: 8px; min-width: 0; }
+.badge-k {
+  font-size: .64rem;
   text-transform: uppercase;
+  letter-spacing: .14em;
   color: var(--accent);
+}
+.badge-v { color: var(--text); }
+.badge-at { color: var(--text-3, var(--text-2)); }
+.hero-badge-short { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .badge-packet, .badge-node.is-ai { animation: none; }
+  .badge-packet { transform: translateX(17px); }
 }
 
 .hero-name {
@@ -1244,8 +1313,9 @@ html:not(.dark) .flow-node.kind-human.is-done .flow-node-tag { color: #b7791f; }
 }
 @media (max-width: 767px) {
   .hero-role { justify-content: center; }
-  .hero-badge { font-size: .68rem; letter-spacing: .06em; }
+  .hero-badge { font-size: .7rem; gap: 10px; }
   .hero-badge-org { display: none; }
+  .hero-badge-short { display: inline; }
 }
 
 /* ── BELIEFS bento: lead card spans two columns, no orphans ── */
@@ -1383,7 +1453,8 @@ html:not(.dark) .flow-node.kind-human.is-done .flow-node-tag { color: #b7791f; }
 }
 @keyframes agent-spin { to { transform: rotate(360deg); } }
 @media (max-width: 767px) {
-  .agent-status { top: 22px; right: auto; left: 16px; }
+  .agent-status { top: 22px; right: auto; left: 16px; max-width: calc(100vw - 110px); }
+  .agent-status-long { display: none; }
   .agent-box-label { font-size: 9px; }
 }
 
@@ -1496,3 +1567,9 @@ html.motion-paused *::after {
   transition: top .15s cubic-bezier(.22,1,.36,1);
 }
 .skip-link:focus { top: 16px; }
+
+/* narrowest phones (iPhone SE, Galaxy S9+): keep the status badge on one line */
+@media (max-width: 380px) {
+  .hero-badge { padding-right: 12px; gap: 8px; font-size: .68rem; }
+  .badge-at { display: none; }
+}

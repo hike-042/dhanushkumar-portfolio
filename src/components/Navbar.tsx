@@ -26,6 +26,8 @@ export default function Navbar() {
         position: 'fixed',
         width: '100%',
         zIndex: 50,
+        // the bar is transparent over the hero: let taps reach what is under it
+        pointerEvents: scrolled ? 'auto' : 'none',
         transition: 'background 0.3s ease, box-shadow 0.3s ease',
       }}
     >
@@ -58,7 +60,7 @@ export default function Navbar() {
       </div>
 
       {/* Right: theme toggle */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, pointerEvents: 'auto' }}>
         <ThemeToggle />
       </div>
     </div>
