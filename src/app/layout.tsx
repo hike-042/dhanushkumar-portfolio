@@ -15,6 +15,7 @@ import CursorTrail from "@/components/ui/cursor-trail";
 import EasterEgg from "@/components/ui/easter-egg";
 import ScrollFlag from "@/components/ui/scroll-flag";
 import Spotlight from "@/components/ui/spotlight";
+import TabTitle from "@/components/ui/tab-title";
 import type { Metadata, Viewport } from "next";
 import { Fraunces, DM_Sans, JetBrains_Mono } from "next/font/google";
 
@@ -143,6 +144,7 @@ export default function RootLayout({
         <EasterEgg />
         <ScrollFlag />
         <Spotlight />
+        <TabTitle />
         <MotionProvider>
           <PageIntro />
           <ScrollProgress />

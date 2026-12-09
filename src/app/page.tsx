@@ -14,6 +14,7 @@ import Persona from '@/components/Persona'
 import Gallery from '@/components/Gallery'
 import ScrollSkew from '@/components/ui/scroll-skew'
 import Footer from '@/components/Footer'
+import Manifesto from '@/components/Manifesto'
 
 const Divider = () => (
   <div style={{ height: 1, background: 'var(--line)', margin: 0 }} />
@@ -26,6 +27,7 @@ export default function Home() {
       <ScrollSkew>
         <Hero />
         <Marquee />
+        <Manifesto />
         <About />
         <Divider />
         <Automation />
