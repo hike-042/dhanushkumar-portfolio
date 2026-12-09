@@ -20,7 +20,7 @@ const Divider = () => (
 
 export default function Home() {
   return (
-    <main style={{ background: 'var(--bg)', minHeight: '100vh' }}>
+    <main id="main" tabIndex={-1} style={{ background: 'var(--bg)', minHeight: '100vh', outline: 'none' }}>
       <Navbar />
       <ScrollSkew>
         <Hero />

@@ -1428,3 +1428,71 @@ html:not(.dark) .flow-node.kind-human.is-done .flow-node-tag { color: #b7791f; }
 @media (max-width: 767px) {
   .scrap { padding: 5px 5px 16px; }
 }
+
+/* ── ASCII PORTRAIT (decode + x-ray) ──────────────────────── */
+.ascii-portrait {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .45s cubic-bezier(.22,1,.36,1);
+}
+.ascii-portrait.is-decoding { opacity: 1; transition: none; }
+.ascii-portrait.is-xray {
+  opacity: 1;
+  transition: opacity .2s cubic-bezier(.22,1,.36,1);
+  -webkit-mask-image: radial-gradient(circle 110px at var(--mx, 50%) var(--my, 50%), #000 55%, transparent 100%);
+          mask-image: radial-gradient(circle 110px at var(--mx, 50%) var(--my, 50%), #000 55%, transparent 100%);
+}
+.hero-portrait-shade,
+.hero-portrait-quote { z-index: 2; }
+
+/* ── PAUSE MOTION + SKIP LINK (accessibility) ─────────────── */
+html.motion-paused *,
+html.motion-paused *::before,
+html.motion-paused *::after {
+  animation-play-state: paused !important;
+}
+.motion-toggle {
+  position: fixed;
+  left: 20px;
+  bottom: 20px;
+  z-index: 9990;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font: inherit;
+  font-size: .74rem;
+  color: var(--text-2);
+  cursor: pointer;
+  transition: color .15s cubic-bezier(.22,1,.36,1), border-color .15s cubic-bezier(.22,1,.36,1);
+}
+.motion-toggle[aria-pressed="true"] { color: var(--accent); border-color: rgba(var(--accent-rgb), .45); }
+.motion-toggle-icon { display: inline-flex; }
+@media (hover: hover) and (pointer: fine) {
+  .motion-toggle:hover { color: var(--text); }
+}
+@media (max-width: 767px) {
+  .motion-toggle { left: 12px; bottom: 12px; padding: 8px 10px; }
+  .motion-toggle > span:last-child { display: none; }
+}
+.skip-link {
+  position: fixed;
+  left: 16px;
+  top: -60px;
+  z-index: 100000;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #fff;
+  font-size: .9rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: top .15s cubic-bezier(.22,1,.36,1);
+}
+.skip-link:focus { top: 16px; }

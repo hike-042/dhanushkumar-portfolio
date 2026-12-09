@@ -7,6 +7,8 @@ import TextScramble from './ui/text-scramble'
 import AnimatedCTA from './ui/animated-cta'
 import useDeviceProfile from './ui/use-device-profile'
 import AgentBuild from './ui/agent-build'
+import AsciiPortrait from './ui/ascii-portrait'
+import { useMotionPaused } from './ui/motion-pause'
 
 const ease: [number, number, number, number] = [0.22, 1, 0.36, 1]
 
@@ -71,10 +73,12 @@ export default function Hero() {
   const disableHeavyMotion = isMobile || prefersReducedMotion
   const disableMouseParallax = isTouch || isTablet || disableHeavyMotion
 
+  const motionPaused = useMotionPaused()
   useEffect(() => {
+    if (motionPaused) return
     const t = setInterval(() => setRoleIdx(i => (i + 1) % ROLES.length), 2800)
     return () => clearInterval(t)
-  }, [])
+  }, [motionPaused])
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -227,6 +231,7 @@ export default function Hero() {
         <motion.div variants={block} className="hero-visual" style={{ y: imgY, willChange: 'transform' }}>
           <motion.div variants={imgVariant} className="hero-portrait" data-agent="img.portrait" data-agent-order="3">
             <Image src="/profile-full.jpg" alt="Dhanush Kumar R" fill sizes="(max-width: 900px) 70vw, 380px" style={{ objectFit: 'cover', objectPosition: 'center 20%' }} priority />
+            <AsciiPortrait src="/profile-full.jpg" posY={0.2} />
             <div className="hero-portrait-shade" />
             <blockquote className="font-fraunces hero-portrait-quote">
               &ldquo;Everyone is exceptional in their own way. They just need the right opportunity to write their story.&rdquo;

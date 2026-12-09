@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
+import { useMotionPaused } from './motion-pause'
 
 /**
  * "Agent build" hero intro.
@@ -64,6 +65,7 @@ export default function AgentBuild({ containerRef }: { containerRef: React.RefOb
   const [elapsed, setElapsed] = useState<number | null>(null)
   const [reduced, setReduced] = useState(false)
   const timers = useRef<number[]>([])
+  const paused = useMotionPaused()
 
   const clearTimers = () => {
     timers.current.forEach(t => window.clearTimeout(t))
@@ -124,7 +126,10 @@ export default function AgentBuild({ containerRef }: { containerRef: React.RefOb
           ),
         )
         later(() => setBoxes(bs => [...bs, box]), TRAVEL)
-        later(() => el.setAttribute('data-built', 'true'), TRAVEL + SHIP)
+        later(() => {
+          el.setAttribute('data-built', 'true')
+          el.dispatchEvent(new Event('agent-built'))
+        }, TRAVEL + SHIP)
       }, at)
     })
 
@@ -142,7 +147,10 @@ export default function AgentBuild({ containerRef }: { containerRef: React.RefOb
 
   // First visit in a session: build under the intro curtain, start as it lifts.
   useEffect(() => {
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    // Paused motion counts as reduced motion for the automatic run.
+    const prefersReduced =
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      document.documentElement.classList.contains('motion-paused')
     let alreadyBuilt = false
     let introSeen = false
     try {
@@ -229,7 +237,7 @@ export default function AgentBuild({ containerRef }: { containerRef: React.RefOb
       </div>
 
       {/* Status / replay pill */}
-      {!reduced && phase !== 'idle' && (
+      {!reduced && !paused && phase !== 'idle' && (
         <div className="agent-status">
           <AnimatePresence mode="wait" initial={false}>
             {building ? (
