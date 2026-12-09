@@ -1,56 +1,38 @@
 'use client'
 
-import { useEffect, useState } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { useEffect, useRef, useState } from 'react'
 
 /*
- * Intro: an "agent boot" sequence, once per session.
- * The name decodes out of random glyphs, a short log boots the portfolio and
- * spawns the same four agents that build the page, their cursors fly in and
- * box the name, and the curtain lifts into the hero. Everything is derived
- * from one clock (elapsed ms), so it stays in step and renders the same on
- * the server.
+ * Intro, once per session: a particle field swirls in and assembles into
+ * the name, the real lettering sharpens in with a glint, a counter runs to
+ * 100, and the screen lifts away in staggered shutters.
  */
 
-const CURTAIN = [0.76, 0, 0.24, 1] as const
-const ease = [0.22, 1, 0.36, 1] as const
-const DURATION = 2100
-const NAME = 'Dhanush'
-const GLYPHS = '01<>/{}[]#$%&*+=?ABCDEFGHJKLMNPQRSTUVWXYZ'
+const PLAY_MS = 2300 // particles + counter
+const LEAVE_MS = 1000 // shutters
+const SHUTTERS = 6
 
-const AGENTS = [
-  { name: 'Sourcer', color: '#a78bfa', from: [-46, -40] },
-  { name: 'Screener', color: '#38bdf8', from: [46, -40] },
-  { name: 'Scheduler', color: '#f5b84a', from: [-46, 40] },
-  { name: 'Onboarder', color: '#f472b6', from: [46, 40] },
-]
+type Phase = 'ssr' | 'play' | 'leave' | 'done'
 
-const LOG: { at: number; text: React.ReactNode }[] = [
-  { at: 120, text: <><b className="pi-c">$</b> boot portfolio --user dhanush</> },
-  { at: 420, text: <><b className="pi-ok">✓</b> load profile <em>CSE + MBA-HR · AI automation</em></> },
-  {
-    at: 720,
-    text: (
-      <>
-        <b className="pi-ok">✓</b> spawn agents{' '}
-        {AGENTS.map(a => (
-          <i key={a.name} className="pi-dot" style={{ background: a.color }} />
-        ))}
-        <em>×4</em>
-      </>
-    ),
-  },
-  { at: 1020, text: <><b className="pi-ok">✓</b> wire workflows <em>ats · sourcing · content</em></> },
-  { at: 1320, text: <><b className="pi-ok">✓</b> compile 9 sections</> },
-  { at: 1620, text: <><b className="pi-c">→</b> handing over to the build crew…</> },
-]
+interface P {
+  sx: number
+  sy: number
+  tx: number
+  ty: number
+  delay: number
+  dur: number
+  swirl: number
+  size: number
+}
 
-// deterministic "random" glyph, so server and client agree
-const glyph = (i: number, frame: number) => GLYPHS[(i * 7 + frame * 13 + ((i * frame) % 5)) % GLYPHS.length]
+const easeOutExpo = (x: number) => (x >= 1 ? 1 : 1 - Math.pow(2, -10 * x))
 
 export default function PageIntro() {
-  const [show, setShow] = useState<boolean | null>(null)
-  const [t, setT] = useState(0)
+  const [phase, setPhase] = useState<Phase>('ssr')
+  const [pct, setPct] = useState(0)
+  const [formed, setFormed] = useState(false)
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const nameRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     let seen = false
@@ -58,134 +40,171 @@ export default function PageIntro() {
       seen = !!sessionStorage.getItem('arco-intro-seen')
     } catch {}
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const markSeen = () => {
+      try {
+        sessionStorage.setItem('arco-intro-seen', '1')
+      } catch {}
+    }
     if (seen || reduced) {
-      requestAnimationFrame(() => setShow(false))
-      if (reduced) {
-        try {
-          sessionStorage.setItem('arco-intro-seen', '1')
-        } catch {}
-      }
+      if (reduced) markSeen()
+      requestAnimationFrame(() => setPhase('done'))
       return
     }
 
+    const canvas = canvasRef.current
+    const nameEl = nameRef.current
+    const ctx = canvas?.getContext('2d')
     let raf = 0
-    const start = performance.now()
-    const tick = (now: number) => {
-      const e = now - start
-      setT(Math.min(e, DURATION))
-      if (e < DURATION) raf = requestAnimationFrame(tick)
-      else {
-        setShow(false)
-        try {
-          sessionStorage.setItem('arco-intro-seen', '1')
-        } catch {}
+    const timers: number[] = []
+    let cancelled = false
+
+    const run = () => {
+      if (cancelled || !canvas || !ctx || !nameEl) return
+      const W = window.innerWidth
+      const H = window.innerHeight
+      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      canvas.width = W * dpr
+      canvas.height = H * dpr
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+
+      // Sample the name's pixels where the real lettering sits.
+      const rect = nameEl.getBoundingClientRect()
+      const cs = getComputedStyle(nameEl)
+      const off = document.createElement('canvas')
+      off.width = W
+      off.height = H
+      const o = off.getContext('2d')!
+      const fs = parseFloat(cs.fontSize)
+      o.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`
+      // match the CSS letter-spacing where the browser supports it
+      const ls = parseFloat(cs.letterSpacing)
+      if (!Number.isNaN(ls) && 'letterSpacing' in o) (o as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = `${ls}px`
+      o.textAlign = 'center'
+      o.textBaseline = 'alphabetic'
+      o.fillStyle = '#fff'
+      // with line-height: 1 the font's content box is centred in the line box
+      const m = o.measureText('Dhanush.')
+      const A = m.fontBoundingBoxAscent || fs * 0.8
+      const D = m.fontBoundingBoxDescent || fs * 0.2
+      const baseline = rect.top + (rect.height - (A + D)) / 2 + A
+      o.fillText('Dhanush.', rect.left + rect.width / 2 - (Number.isNaN(ls) ? 0 : ls / 2), baseline)
+      const data = o.getImageData(0, 0, W, H).data
+      const gap = Math.max(2, Math.round(fs / (W < 640 ? 18 : 28)))
+      const pts: P[] = []
+      const cx = W / 2
+      const cy = H / 2
+      const reach = Math.hypot(W, H) * 0.6
+      for (let y = 0; y < H; y += gap) {
+        for (let x = 0; x < W; x += gap) {
+          if (data[(y * W + x) * 4 + 3] > 128) {
+            const a = Math.random() * Math.PI * 2
+            const r = reach * (0.35 + Math.random() * 0.65)
+            pts.push({
+              sx: cx + Math.cos(a) * r,
+              sy: cy + Math.sin(a) * r,
+              tx: x,
+              ty: y,
+              delay: Math.random() * 220 + (x / W) * 160,
+              dur: 720 + Math.random() * 260,
+              swirl: (Math.random() - 0.5) * 2.4,
+              size: Math.random() < 0.15 ? 2 : 1.4,
+            })
+          }
+        }
       }
+
+      const start = performance.now()
+      let formedSet = false
+      const frame = (now: number) => {
+        const t = now - start
+        ctx.clearRect(0, 0, W, H)
+        let settled = 0
+        for (const p of pts) {
+          const k = Math.min(1, Math.max(0, (t - p.delay) / p.dur))
+          const e = easeOutExpo(k)
+          if (k >= 1) settled++
+          // swirl: travel round the centre while closing in
+          const dx = p.sx - p.tx
+          const dy = p.sy - p.ty
+          const ang = p.swirl * (1 - e)
+          const cos = Math.cos(ang)
+          const sin = Math.sin(ang)
+          const rx = (dx * cos - dy * sin) * (1 - e)
+          const ry = (dx * sin + dy * cos) * (1 - e)
+          const x = p.tx + rx
+          const y = p.ty + ry
+          const glow = 0.35 + 0.65 * e
+          ctx.fillStyle = e > 0.92 ? `rgba(240,239,236,${glow})` : `rgba(61,186,126,${glow})`
+          ctx.fillRect(x, y, p.size, p.size)
+        }
+        setPct(Math.min(100, Math.round((t / PLAY_MS) * 100)))
+        if (!formedSet && settled > pts.length * 0.9) {
+          formedSet = true
+          setFormed(true)
+        }
+        if (t < PLAY_MS) raf = requestAnimationFrame(frame)
+        else {
+          setPct(100)
+          setFormed(true)
+          setPhase('leave')
+          markSeen()
+          // the hero's build crew starts as the shutters lift
+          window.dispatchEvent(new Event('intro-leave'))
+          timers.push(window.setTimeout(() => setPhase('done'), LEAVE_MS))
+        }
+      }
+      raf = requestAnimationFrame(frame)
     }
-    raf = requestAnimationFrame(tick)
-    requestAnimationFrame(() => setShow(true))
-    return () => cancelAnimationFrame(raf)
+
+    requestAnimationFrame(() => setPhase('play'))
+    // wait for the display font so the sampled letters match the real ones
+    const fontsReady = document.fonts?.ready ?? Promise.resolve()
+    Promise.race([fontsReady, new Promise(r => setTimeout(r, 600))]).then(() => requestAnimationFrame(run))
+
+    return () => {
+      cancelled = true
+      cancelAnimationFrame(raf)
+      timers.forEach(t => window.clearTimeout(t))
+    }
   }, [])
 
-  const frame = Math.floor(t / 45)
-  const name = NAME.split('').map((ch, i) => {
-    const lock = 260 + i * 90 // each letter settles in turn
-    return t >= lock ? { ch, done: true } : { ch: t < 60 ? ' ' : glyph(i, frame), done: false }
-  })
-  const pct = Math.min(100, Math.round((t / (DURATION - 150)) * 100))
-  const boxed = t > 1150
+  if (phase === 'done') return null
 
   return (
-    <AnimatePresence>
-      {(show === null || show) && (
-        <motion.div
-          key="page-intro"
-          className="pi"
-          initial={{ clipPath: 'inset(0 0 0% 0)' }}
-          exit={{ clipPath: 'inset(0 0 100% 0)' }}
-          transition={{ duration: 0.8, ease: CURTAIN, delay: 0.05 }}
-          aria-hidden="true"
-        >
-          <span className="pi-grid" />
-          <span className="pi-scan" />
+    <div className={`pi2 is-${phase}`} aria-hidden="true">
+      <div className="pi2-shutters">
+        {Array.from({ length: SHUTTERS }, (_, i) => (
+          <span key={i} style={{ transitionDelay: `${i * 55}ms` }} />
+        ))}
+      </div>
 
-          <div className="pi-center">
-            <div className="pi-name-wrap">
-              <div className="pi-name font-fraunces">
-                {name.map((l, i) => (
-                  <span key={i} className={l.done ? 'is-done' : 'is-scramble'}>
-                    {l.ch}
-                  </span>
-                ))}
-                <span className={`pi-period${t > 260 + NAME.length * 90 ? ' is-on' : ''}`}>.</span>
-              </div>
+      <div className="pi2-content">
+        <canvas ref={canvasRef} className={`pi2-canvas${formed ? ' is-formed' : ''}`} />
 
-              <AnimatePresence>
-                {boxed && (
-                  <motion.span
-                    className="pi-box"
-                    initial={{ opacity: 0, scale: 1.08 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ duration: 0.3, ease }}
-                  >
-                    <span className="pi-box-label font-mono">h1.name · shipped</span>
-                    <i className="tl" />
-                    <i className="tr" />
-                    <i className="bl" />
-                    <i className="br" />
-                  </motion.span>
-                )}
-              </AnimatePresence>
+        <div className="pi2-meta font-mono">
+          <span>Dhanush Kumar R</span>
+          <span>Bengaluru, IN</span>
+        </div>
 
-              {AGENTS.map((a, i) => {
-                const arrive = 650 + i * 110
-                const here = t > arrive
-                return (
-                  <motion.span
-                    key={a.name}
-                    className="pi-cursor"
-                    style={{ ['--agent' as string]: a.color }}
-                    initial={false}
-                    animate={{
-                      left: here ? `${[8, 50, 22, 78][i]}%` : `${50 + a.from[0]}%`,
-                      top: here ? `${[-34, -34, 104, 104][i]}%` : `${50 + a.from[1] * 3}%`,
-                      opacity: t > arrive - 380 ? 1 : 0,
-                    }}
-                    transition={{ duration: 0.42, ease }}
-                  >
-                    <svg width="14" height="16" viewBox="0 0 16 18">
-                      <path d="M1 1 L1 15 L5 11 L8 17 L10.5 16 L7.5 10 L13 10 Z" fill="var(--agent)" stroke="#0a0a0a" strokeWidth="1.2" strokeLinejoin="round" />
-                    </svg>
-                    <span>{a.name}</span>
-                  </motion.span>
-                )
-              })}
-            </div>
-
-            <p className="pi-sub font-mono">
-              Kumar R <span>·</span> AI Automation Engineer <span>·</span> Portfolio
-            </p>
-
-            <ol className="pi-log font-mono">
-              {LOG.map((l, i) => (
-                <li key={i} className={t >= l.at ? 'is-on' : undefined}>
-                  {l.text}
-                </li>
-              ))}
-            </ol>
+        <div className="pi2-center">
+          <div ref={nameRef} className={`pi2-name font-fraunces${formed ? ' is-on' : ''}`}>
+            Dhanush<span>.</span>
           </div>
+          <p className={`pi2-tag${formed ? ' is-on' : ''}`}>
+            <span>AI Automation Engineer</span>
+            <i />
+            <span>Engineer by degree, people person by choice</span>
+          </p>
+        </div>
 
-          <div className="pi-foot font-mono">
-            <span>dhanush@portfolio</span>
-            <span className="pi-bar">
-              <i style={{ transform: `scaleX(${pct / 100})` }} />
-            </span>
-            <span className="pi-pct">{String(pct).padStart(3, '0')}%</span>
-          </div>
-
-          <span className="pi-corner tl" />
-          <span className="pi-corner br" />
-        </motion.div>
-      )}
-    </AnimatePresence>
+        <div className="pi2-foot">
+          <span className="pi2-label font-mono">portfolio · 2026</span>
+          <span className="pi2-line">
+            <i style={{ transform: `scaleX(${pct / 100})` }} />
+          </span>
+          <span className="pi2-count font-fraunces">{String(pct).padStart(3, '0')}</span>
+        </div>
+      </div>
+    </div>
   )
 }

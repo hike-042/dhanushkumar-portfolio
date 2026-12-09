@@ -197,10 +197,20 @@ export default function AgentBuild({ containerRef, waitForIntro = false, grid = 
     try {
       introSeen = !!sessionStorage.getItem('arco-intro-seen')
     } catch {}
-    const startTimer = window.setTimeout(start, waitForIntro && !introSeen ? 2300 : waitForIntro ? 350 : 0)
+    // With a first-visit intro, start as its shutters lift (with a fallback).
+    let started = false
+    const begin = () => {
+      if (started) return
+      started = true
+      start()
+    }
+    const onIntro = () => later(begin, 250)
+    if (waitForIntro && !introSeen) window.addEventListener('intro-leave', onIntro)
+    const startTimer = window.setTimeout(begin, waitForIntro && !introSeen ? 4500 : waitForIntro ? 350 : 0)
 
     return () => {
       window.clearTimeout(startTimer)
+      window.removeEventListener('intro-leave', onIntro)
       window.clearTimeout(idleTimer)
       timers.forEach(t => window.clearTimeout(t))
       io?.disconnect()
