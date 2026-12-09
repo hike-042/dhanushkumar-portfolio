@@ -158,7 +158,7 @@ function BeliefStack() {
   }
 
   return (
-    <div ref={ref} className="bs" style={{ height: `calc(100vh + ${n - 1} * 60vh)` }}>
+    <div ref={ref} className="bs" style={{ height: `calc(100vh + ${n - 1} * 28vh)` }}>
       <div className="bs-pin">
         <div className="bs-head font-mono" style={{ position: 'relative', zIndex: 20 }}>
           <span>
