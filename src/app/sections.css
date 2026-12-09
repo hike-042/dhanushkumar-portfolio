@@ -808,7 +808,7 @@ html:not(.dark) .gh-term { background: rgba(0, 0, 0, .03); }
 .pj-link.is-live { color: var(--bg); background: var(--accent); border-color: var(--accent); }
 .pj-link.is-live:hover { background: var(--accent-2); }
 .pj-award {
-  grid-column: 1 / -1;
+  grid-column: span 2;
   display: flex;
   gap: 16px;
   align-items: flex-start;
@@ -953,6 +953,23 @@ html:not(.dark) .gh-term { background: rgba(0, 0, 0, .03); }
 }
 @keyframes pv-fly { from { offset-distance: 0%; } to { offset-distance: 100%; } }
 
+.pv-venue { display: grid; align-content: center; gap: 10px; padding: 0 18px; font-size: .62rem; color: var(--text-3); }
+.pv-cal-head { display: flex; justify-content: space-between; align-items: baseline; }
+.pv-cal-head b { color: var(--text); font-weight: 500; font-size: .72rem; }
+.pv-cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.pv-cal i {
+  font-style: normal; text-align: center; padding: 3px 0; border-radius: 5px;
+  border: 1px solid var(--line); color: var(--text-2);
+  animation: pv-day 5s var(--ease-out) infinite;
+}
+.pv-cal i.is-fest { background: color-mix(in srgb, var(--human) 22%, transparent); border-color: var(--human); color: var(--text); }
+.pv-cal i.is-booked { background: color-mix(in srgb, var(--accent) 22%, transparent); border-color: var(--accent); color: var(--text); }
+.pv-cal-key { display: flex; gap: 14px; }
+.pv-cal-key span { display: inline-flex; align-items: center; gap: 6px; }
+.pv-cal-key i { width: 9px; height: 9px; border-radius: 3px; border: 1px solid; }
+.pv-cal-key i.is-fest { background: var(--human); border-color: var(--human); }
+.pv-cal-key i.is-booked { background: var(--accent); border-color: var(--accent); }
+@keyframes pv-day { 0% { opacity: 0; transform: scale(.6); } 10%, 90% { opacity: 1; transform: none; } 100% { opacity: 0; } }
 .pv-store { display: grid; align-content: center; gap: 10px; padding: 0 20px; font-size: .66rem; }
 .pv-row { display: grid; grid-template-columns: 6em 1fr; align-items: center; gap: 12px; color: var(--text-2); }
 .pv-row b { font-weight: 500; }
@@ -1025,6 +1042,7 @@ html:not(.dark) .gh-term { background: rgba(0, 0, 0, .03); }
 
 @media (max-width: 1023px) {
   .pj-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pj-award { grid-column: 1 / -1; }
 }
 @media (max-width: 767px) {
   .pj-grid { grid-template-columns: 1fr; }

@@ -4,7 +4,7 @@ import WordReveal from './ui/word-reveal'
 import SectionLabel from './ui/section-label'
 import AgentSection from './ui/agent-section'
 
-type Preview = 'globe' | 'risk' | 'chat' | 'comet' | 'store'
+type Preview = 'globe' | 'risk' | 'chat' | 'comet' | 'store' | 'venue'
 
 interface Project {
   id: string
@@ -62,6 +62,16 @@ const PROJECTS: Project[] = [
     url: 'straw-hat-pirate-crew.vercel.app',
     live: 'https://straw-hat-pirate-crew.vercel.app',
     code: 'https://github.com/hike-042/straw-hat-pirate-crew',
+  },
+  {
+    id: 'djmahal',
+    title: 'DJ Mahal Wedding & Convention Hall',
+    kicker: 'Client site · Live',
+    desc: 'The marketing site for a wedding and convention hall in Madurai: venue, amenities, gallery and a booking calendar marked with Tamil festival and occasion dates.',
+    tags: ['Next.js', 'TypeScript', 'Tailwind', 'Framer Motion'],
+    preview: 'venue',
+    url: 'dj-mahal-website.vercel.app',
+    live: 'https://dj-mahal-website.vercel.app',
   },
   {
     id: 'vilcart',
@@ -157,6 +167,34 @@ function PreviewArt({ kind }: { kind: Preview }) {
           <span className="pv-hat">👒</span>
           <span className="pv-trail" />
           <span className="pv-head" />
+        </div>
+      )
+    case 'venue':
+      return (
+        <div className="pv pv-venue font-mono">
+          <span className="pv-cal-head">
+            <b>Thai 2027</b>
+            <span>booking calendar</span>
+          </span>
+          <span className="pv-cal">
+            {Array.from({ length: 28 }, (_, i) => {
+              const fest = [3, 13, 14, 25].includes(i)
+              const booked = [6, 9, 19, 20].includes(i)
+              return (
+                <i
+                  key={i}
+                  className={fest ? 'is-fest' : booked ? 'is-booked' : undefined}
+                  style={{ animationDelay: `${(i % 7) * 0.08 + Math.floor(i / 7) * 0.12}s` }}
+                >
+                  {i + 1}
+                </i>
+              )
+            })}
+          </span>
+          <span className="pv-cal-key">
+            <span><i className="is-fest" /> festival</span>
+            <span><i className="is-booked" /> booked</span>
+          </span>
         </div>
       )
     case 'store':
