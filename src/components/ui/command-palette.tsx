@@ -188,6 +188,7 @@ export default function CommandPalette() {
         transition={{ delay: 2.5, duration: 0.5, ease }}
         whileHover={{ scale: 1.04 }}
         whileTap={{ scale: 0.96 }}
+        className="cmdk-trigger"
         style={{ position: 'fixed', bottom: 28, right: 28, zIndex: 1000, display: 'flex', alignItems: 'center', gap: 8, padding: '8px 14px', background: 'var(--bg-card)', border: '1px solid var(--line)', borderRadius: 10, boxShadow: '0 4px 20px rgba(0,0,0,0.14)', cursor: 'pointer', fontFamily: 'inherit' }}
       >
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--text-3)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

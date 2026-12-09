@@ -1,11 +1,11 @@
 'use client'
 
-import { motion } from 'framer-motion'
-
-const ease: [number, number, number, number] = [0.22, 1, 0.36, 1]
+import { useRef } from 'react'
+import { motion, useScroll, useTransform, useReducedMotionConfig, type MotionValue } from 'framer-motion'
 
 interface Props {
   text: string          // use \n for line breaks
+  /** kept for older call sites; the reveal now follows scroll, not time */
   delay?: number
   className?: string
   style?: React.CSSProperties
@@ -13,53 +13,46 @@ interface Props {
 }
 
 /**
- * Splits text into words, each word slides up from behind a clip mask.
- * Classic high-end portfolio heading reveal (Locomotive, Awwwards style).
+ * Scroll-linked line reveal: each line rises out of its own mask as the
+ * heading moves up the viewport, one line after another, and runs backwards
+ * when you scroll back. Reduced motion (OS setting or the site's pause
+ * control) shows the heading as plain text.
  */
-export default function WordReveal({ text, delay = 0, className, style, stagger = 0.07 }: Props) {
+export default function WordReveal({ text, className, style }: Props) {
+  const ref = useRef<HTMLSpanElement>(null)
+  const reduced = useReducedMotionConfig()
   const lines = text.split('\n').filter(l => l.trim().length > 0)
-
-  const container = {
-    hidden: {},
-    show: { transition: { staggerChildren: stagger, delayChildren: delay } },
-  }
-
-  const wordAnim = {
-    hidden: { y: '115%', opacity: 0 },
-    show:   { y: '0%',   opacity: 1, transition: { duration: 0.68, ease } },
-  }
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 0.98', 'start 0.6'] })
 
   return (
-    <motion.span
-      variants={container}
-      initial="hidden"
-      whileInView="show"
-      viewport={{ once: false, margin: '-50px' }}
-      className={className}
-      style={{ display: 'block', ...style }}
-    >
-      {lines.map((line, li) => (
-        <span key={li} style={{ display: 'block' }}>
-          {line.split(' ').filter(w => w).map((word, wi) => (
-            <span
-              key={wi}
-              style={{
-                display: 'inline-block',
-                overflow: 'hidden',
-                verticalAlign: 'bottom',
-                lineHeight: 'inherit',
-              }}
-            >
-              <motion.span
-                variants={wordAnim}
-                style={{ display: 'inline-block', paddingRight: '0.26em' }}
-              >
-                {word}
-              </motion.span>
-            </span>
-          ))}
-        </span>
-      ))}
-    </motion.span>
+    <span ref={ref} className={className} style={{ display: 'block', ...style }}>
+      {/* screen readers get the sentence once, not line fragments */}
+      <span className="sr-only">{lines.join(' ')}</span>
+      <span aria-hidden="true" style={{ display: 'block' }}>
+        {lines.map((line, i) =>
+          reduced ? (
+            <span key={i} style={{ display: 'block' }}>{line}</span>
+          ) : (
+            <Line key={i} line={line} index={i} count={lines.length} progress={scrollYProgress} />
+          ),
+        )}
+      </span>
+    </span>
+  )
+}
+
+function Line({ line, index, count, progress }: { line: string; index: number; count: number; progress: MotionValue<number> }) {
+  // Lines overlap: each one takes 70% of the range, starting a little after the previous.
+  const span = 0.7
+  const start = count > 1 ? (index / (count - 1)) * (1 - span) : 0
+  const range = [start, start + span]
+  const y = useTransform(progress, range, ['105%', '0%'])
+  const rotate = useTransform(progress, range, [4, 0])
+  const opacity = useTransform(progress, [start, start + span * 0.6], [0, 1])
+
+  return (
+    <span className="line-mask">
+      <motion.span style={{ display: 'inline-block', y, rotate, opacity, transformOrigin: '0% 100%' }}>{line}</motion.span>
+    </span>
   )
 }

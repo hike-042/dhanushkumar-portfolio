@@ -1573,3 +1573,65 @@ html.motion-paused *::after {
   .hero-badge { padding-right: 12px; gap: 8px; font-size: .68rem; }
   .badge-at { display: none; }
 }
+
+/* ── Scroll storytelling ── */
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+/* each heading line rises out of its own mask; padding keeps descenders (g, y) unclipped */
+.line-mask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: .14em;
+  margin-bottom: -.14em;
+}
+
+/* "How I Build": the canvas pins while scrolling runs the workflow */
+.flow-scrolly { position: relative; }
+.flow-sticky { position: relative; }
+.flow-scrolly.is-pinned .flow-sticky { position: sticky; top: 88px; }
+.flow-progress {
+  position: absolute;
+  left: 0; bottom: -1px;
+  height: 2px;
+  width: 100%;
+  transform-origin: 0 50%;
+  transform: scaleX(var(--p, 0));
+  background: linear-gradient(90deg, #f5b84a, var(--accent));
+  box-shadow: 0 0 12px rgba(var(--accent-rgb), .6);
+}
+.flow-canvas-head { position: relative; }
+.flow-hint {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-3);
+  transition: opacity .3s ease;
+}
+.flow-hint-arrow { display: inline-block; animation: flow-hint 1.4s ease-in-out infinite; }
+@keyframes flow-hint { 0%, 100% { transform: translateY(-1px); } 50% { transform: translateY(3px); } }
+.flow-hint + .flow-run { margin-left: 0; }
+@media (max-width: 640px) { .flow-hint { display: none; } .flow-hint + .flow-run { margin-left: auto; } }
+@media (prefers-reduced-motion: reduce) { .flow-hint-arrow { animation: none; } }
+
+/* phones: the floating Search + pause pills wait until the visitor scrolls */
+@media (max-width: 767px) {
+  .motion-toggle, .cmdk-trigger {
+    transition: opacity .35s ease, translate .35s cubic-bezier(.22, 1, .36, 1), visibility .35s;
+  }
+  /* !important: the Search pill's entrance animation writes inline opacity */
+  html:not(.has-scrolled) .motion-toggle:not(:focus-visible),
+  html:not(.has-scrolled) .cmdk-trigger:not(:focus-visible) {
+    opacity: 0 !important;
+    translate: 0 16px;
+    visibility: hidden;
+    pointer-events: none;
+  }
+}

@@ -13,6 +13,7 @@ import BackToTop from "@/components/ui/back-to-top";
 import CursorTrail from "@/components/ui/cursor-trail";
 import EasterEgg from "@/components/ui/easter-egg";
 import MotionPauseToggle from "@/components/ui/motion-pause";
+import ScrollFlag from "@/components/ui/scroll-flag";
 import type { Metadata, Viewport } from "next";
 import { Fraunces, DM_Sans, JetBrains_Mono } from "next/font/google";
 
@@ -141,6 +142,7 @@ export default function RootLayout({
         <CursorTrail />
         <EasterEgg />
         <MotionPauseToggle />
+        <ScrollFlag />
         <MotionProvider>
           <PageIntro />
           <ScrollProgress />

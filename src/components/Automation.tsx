@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import SectionLabel from './ui/section-label'
 import WordReveal from './ui/word-reveal'
@@ -87,6 +87,17 @@ const PRINCIPLES = [
   },
 ]
 
+// Pin the canvas only where it fits on screen beside the page header.
+const PIN_QUERY = '(min-width: 900px) and (min-height: 640px)'
+function subscribePin(cb: () => void) {
+  const mq = window.matchMedia(PIN_QUERY)
+  mq.addEventListener('change', cb)
+  return () => mq.removeEventListener('change', cb)
+}
+const getPin = () => window.matchMedia(PIN_QUERY).matches
+const getPinServer = () => false
+const PIN_TOP = 88
+
 const STACK = ['Python', 'n8n', 'Zapier', 'LLM APIs', 'AI Agents', 'Google Workspace', 'Excel / Sheets', 'Webhooks & APIs']
 
 export default function Automation() {
@@ -97,13 +108,44 @@ export default function Automation() {
   const [active, setActive] = useState(0)
   const flow = FLOWS[flowIdx]
   const total = flow.steps.length
+  const pin = useSyncExternalStore(subscribePin, getPin, getPinServer) && !prefersReducedMotion
+  const scrollyRef = useRef<HTMLDivElement>(null)
+  const stickyRef = useRef<HTMLDivElement>(null)
 
-  // Walk through the steps like a live run, then loop.
+  // Scroll runs the workflow. Wide screens: the canvas pins and each stretch of
+  // scrolling advances one step. Phones: the run follows the canvas up the screen.
   useEffect(() => {
     if (prefersReducedMotion) return
-    const t = setInterval(() => setActive(a => (a + 1) % (total + 2)), 1100)
-    return () => clearInterval(t)
-  }, [flowIdx, total, prefersReducedMotion])
+    const wrap = scrollyRef.current
+    const sticky = stickyRef.current
+    if (!wrap || !sticky) return
+    let frame = 0
+    const update = () => {
+      frame = 0
+      const r = wrap.getBoundingClientRect()
+      const vh = window.innerHeight
+      let p: number
+      if (pin) {
+        const dist = r.height - sticky.offsetHeight
+        p = dist > 0 ? (PIN_TOP - r.top) / dist : 1
+      } else {
+        p = (vh * 0.8 - r.top) / (r.height + vh * 0.2)
+      }
+      p = Math.min(1, Math.max(0, p))
+      wrap.style.setProperty('--p', p.toFixed(4))
+      const next = Math.min(total, Math.floor(p * (total + 1)))
+      setActive(prev => (prev === next ? prev : next))
+    }
+    const onScroll = () => { if (!frame) frame = requestAnimationFrame(update) }
+    frame = requestAnimationFrame(update)
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+    }
+  }, [pin, total, prefersReducedMotion])
 
   // Reduced motion: show the finished run, no stepping.
   const step = prefersReducedMotion ? total : active
@@ -112,7 +154,6 @@ export default function Automation() {
 
   function selectFlow(i: number) {
     setFlowIdx(i)
-    setActive(0)
   }
 
   return (
@@ -130,6 +171,11 @@ export default function Automation() {
         people-process automation I design: AI handles the repetitive parts, and people keep the judgement calls.
       </p>
 
+      <div
+        ref={scrollyRef}
+        className={`flow-scrolly${pin ? ' is-pinned' : ''}`}
+      >
+      <div ref={stickyRef} className="flow-sticky">
       {/* ── Flow tabs ── */}
       <div className="flow-tabs" role="tablist" aria-label="Example automation flows">
         {FLOWS.map((f, i) => (
@@ -153,7 +199,13 @@ export default function Automation() {
         <div className="flow-canvas-head font-mono">
           <span className="flow-dots" aria-hidden="true"><i /><i /><i /></span>
           <span>workflows / {flow.id}.flow</span>
+          {!prefersReducedMotion && !done && (
+            <span className="flow-hint">
+              {pin ? 'scroll to run' : 'runs as you scroll'} <span className="flow-hint-arrow" aria-hidden="true">↓</span>
+            </span>
+          )}
           <span className={`flow-run${done ? ' is-done' : ''}`}>{done ? '✓ completed' : '● running'}</span>
+          {!prefersReducedMotion && <span className="flow-progress" aria-hidden="true" />}
         </div>
 
         <AnimatePresence mode="wait">
@@ -200,6 +252,11 @@ export default function Automation() {
             </div>
           </motion.div>
         </AnimatePresence>
+      </div>
+
+      </div>
+      {/* scroll room for the pinned run: sticky only travels inside its parent's content box */}
+      {pin && <div aria-hidden="true" style={{ height: `${(total + 1) * 26}vh` }} />}
       </div>
 
       {/* ── Principles ── */}

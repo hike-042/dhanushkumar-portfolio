@@ -4,6 +4,7 @@ import { useRef, useState, useEffect } from 'react'
 import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion'
 import SectionWrapper from './ui/section-wrapper'
 import TextReveal from './ui/text-reveal'
+import WordReveal from './ui/word-reveal'
 import SectionLabel from './ui/section-label'
 
 const PROJECTS = [
@@ -480,14 +481,12 @@ export default function Projects() {
       {/* ── Section label ── */}
       <SectionLabel style={{ fontSize: '.82rem', marginBottom: 14 }}>Projects</SectionLabel>
 
-      <TextReveal delay={0.07}>
-        <h2
-          className="font-fraunces"
-          style={{ fontSize: 'clamp(1.8rem, 4vw, 2.6rem)', fontWeight: 400, lineHeight: 1.1, letterSpacing: '-.02em', marginBottom: 36 }}
-        >
-          Work that left a mark.
-        </h2>
-      </TextReveal>
+      <h2
+        className="font-fraunces"
+        style={{ fontSize: 'clamp(1.8rem, 4vw, 2.6rem)', fontWeight: 400, lineHeight: 1.1, letterSpacing: '-.02em', marginBottom: 36 }}
+      >
+        <WordReveal text={'Work that\nleft a mark.'} />
+      </h2>
 
       {/* ── 3D Tilt project cards - staggered cascade ── */}
       <motion.div

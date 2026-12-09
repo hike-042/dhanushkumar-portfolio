@@ -3,9 +3,9 @@
 import { motion } from 'framer-motion'
 import SectionWrapper from './ui/section-wrapper'
 import TextReveal from './ui/text-reveal'
+import WordReveal from './ui/word-reveal'
 import SectionLabel from './ui/section-label'
 import CountUp from './ui/count-up'
-import TextScramble from './ui/text-scramble'
 
 const ease: [number, number, number, number] = [0.22, 1, 0.36, 1]
 
@@ -83,7 +83,7 @@ export default function About() {
         className="font-fraunces"
         style={{ fontSize: 'clamp(1.8rem, 4vw, 2.6rem)', fontWeight: 400, lineHeight: 1.1, letterSpacing: '-.02em', marginBottom: 28 }}
       >
-        <TextScramble text="The automation engineer who still speaks HR." triggerOnHover delay={200} duration={1000} />
+        <WordReveal text={"The automation engineer\nwho still speaks HR."} />
       </h2>
 
       <TextReveal delay={0.12}>
