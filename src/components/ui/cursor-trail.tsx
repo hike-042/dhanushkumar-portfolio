@@ -18,6 +18,7 @@ export default function CursorTrail() {
 
     const container = containerRef.current
     if (!container) return
+    const el: HTMLDivElement = container
 
     function onMove(e: MouseEvent) {
       const dx = e.clientX - lastPos.current.x
@@ -40,7 +41,7 @@ export default function CursorTrail() {
         z-index: 9989;
         animation: particle-fade 0.65s ease-out forwards;
       `
-      container.appendChild(dot)
+      el.appendChild(dot)
       setTimeout(() => dot.remove(), 700)
     }
 

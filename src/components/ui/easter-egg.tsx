@@ -11,10 +11,11 @@ const KONAMI = [
 
 const PROFILE = [
   { key: 'name', value: '"Dhanush Kumar R (aka Arco)"' },
+  { key: 'role', value: '"AI Automation Engineer @ NCG"' },
   { key: 'type', value: '"Rare hybrid - CSE brain, HR heart"' },
   { key: 'superpower', value: '"Understands both JD and JVM"' },
-  { key: 'weakness', value: '"Will redesign your entire hiring funnel"' },
-  { key: 'available', value: '"2026 - and worth the wait"' },
+  { key: 'weakness', value: '"Will automate your entire hiring funnel"' },
+  { key: 'available', value: '"Building at NCG, always up for a good conversation"' },
   { key: 'secret', value: '"Reads resumes faster than grep"' },
   { key: 'warning', value: '"May ask better questions than you"' },
 ]

@@ -13,18 +13,76 @@ import BackToTop from "@/components/ui/back-to-top";
 import CursorTrail from "@/components/ui/cursor-trail";
 import EasterEgg from "@/components/ui/easter-egg";
 import type { Metadata, Viewport } from "next";
+import { Fraunces, DM_Sans, JetBrains_Mono } from "next/font/google";
+
+const fraunces = Fraunces({
+  subsets: ["latin"],
+  weight: ["300", "400", "500"],
+  style: ["normal", "italic"],
+  variable: "--font-fraunces",
+  display: "swap",
+});
+
+const dmSans = DM_Sans({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600"],
+  variable: "--font-dm-sans",
+  display: "swap",
+});
+
+const mono = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  variable: "--font-mono",
+  display: "swap",
+});
+
+const SITE_URL = "https://dhanushkumar-portfolio-coral.vercel.app";
 
 const GA_ID = "G-61E6D87NT5";
 
+const TITLE = "Dhanush Kumar R · AI Automation Engineer · Tech × HR";
+const DESCRIPTION =
+  "Portfolio of Dhanush Kumar R (Arco): AI Automation Engineer at Netconnect Global (NCG). BE in Computer Science + MBA in HR, building AI workflows that give people their time back.";
+
 export const metadata: Metadata = {
-  title: "Dhanush Kumar R - Talent Acquisition & HR Portfolio",
-  description:
-    "Portfolio of Dhanush Kumar R (Arco) - MBA HR + BE CSE. Talent Acquisition Specialist bridging tech and people.",
+  metadataBase: new URL(SITE_URL),
+  title: TITLE,
+  description: DESCRIPTION,
+  keywords: [
+    "Dhanush Kumar R",
+    "Arco",
+    "AI Automation Engineer",
+    "Workflow Automation",
+    "AI Agents",
+    "HR Tech",
+    "Talent Acquisition",
+    "Bengaluru",
+  ],
+  authors: [{ name: "Dhanush Kumar R" }],
+  openGraph: {
+    type: "website",
+    url: SITE_URL,
+    title: TITLE,
+    description: DESCRIPTION,
+    siteName: "Dhanush Kumar R",
+    images: [{ url: "/profile-full.jpg", alt: "Dhanush Kumar R" }],
+  },
+  twitter: {
+    card: "summary",
+    title: TITLE,
+    description: DESCRIPTION,
+    images: ["/profile-full.jpg"],
+  },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  themeColor: [
+    { media: "(prefers-color-scheme: dark)", color: "#0a0a0a" },
+    { media: "(prefers-color-scheme: light)", color: "#f8f7f4" },
+  ],
 };
 
 export default function RootLayout({
@@ -35,7 +93,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className="dark"
+      className={`dark ${fraunces.variable} ${dmSans.variable} ${mono.variable}`}
       suppressHydrationWarning
       style={{ backgroundColor: "#0a0a0a", colorScheme: "dark" }}
     >

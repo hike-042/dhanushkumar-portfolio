@@ -8,6 +8,7 @@ const ease: [number, number, number, number] = [0.22, 1, 0.36, 1]
 const COMMANDS = [
   { id: 'hero', label: 'Home', icon: 'HM', action: 'scroll', target: '#hero' },
   { id: 'about', label: 'About Me', icon: 'AB', action: 'scroll', target: '#about' },
+  { id: 'automation', label: 'How I Build Automations', icon: 'AI', action: 'scroll', target: '#automation' },
   { id: 'experience', label: 'Experience', icon: 'EX', action: 'scroll', target: '#experience' },
   { id: 'projects', label: 'Projects', icon: 'PR', action: 'scroll', target: '#projects' },
   { id: 'persona', label: 'The Person', icon: 'PS', action: 'scroll', target: '#persona' },

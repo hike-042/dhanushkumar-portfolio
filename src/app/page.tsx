@@ -8,6 +8,7 @@ import Marquee from '@/components/ui/marquee'
 import About from '@/components/About'
 import Experience from '@/components/Experience'
 import Projects from '@/components/Projects'
+import Automation from '@/components/Automation'
 import Contact from '@/components/Contact'
 import Persona from '@/components/Persona'
 import Gallery from '@/components/Gallery'
@@ -25,6 +26,8 @@ export default function Home() {
         <Hero />
         <Marquee />
         <About />
+        <Divider />
+        <Automation />
         <Divider />
         <Experience />
         <Divider />
