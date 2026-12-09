@@ -9,6 +9,11 @@ const ease: [number, number, number, number] = [0.22, 1, 0.36, 1]
 
 const BELIEFS = [
   {
+    icon: '🤖',
+    title: 'Automation is empathy at scale',
+    desc: "As an AI Automation Engineer at Netconnect Global (NCG), I bring the same tech + people instinct to the work. Every workflow I automate frees up time for the human work that actually matters: the conversation, the judgement call, the welcome on day one.",
+  },
+  {
     icon: '📖',
     title: 'Every hire is a story',
     desc: "Recruitment isn't just filling seats - it's matching the right chapter of someone's career to the right company's journey.",
@@ -28,11 +33,6 @@ const BELIEFS = [
     title: "Why HR? I genuinely don't know - and that's the point.",
     desc: 'I never chose HR to tick a box. Something about connecting people to opportunity, about seeing someone get a role that changes their life - that just moves me. No logic. Pure pull.',
   },
-  {
-    icon: '🤖',
-    title: 'Automation is empathy at scale',
-    desc: "Now building as an AI Automation Engineer at Netconnect Global (NCG), I bring the same tech + people instinct to the work - every workflow I automate frees up time for the human work that actually matters.",
-  },
 ]
 
 const LEARNING = [
@@ -40,9 +40,9 @@ const LEARNING = [
   'Workflow Tools (n8n / Zapier)',
   'HR Analytics & Dashboards',
   'ATS Optimization',
+  'Data-Driven Sourcing',
   'Employer Branding Strategy',
   'Behavioral Interviewing Frameworks',
-  'Data-Driven Sourcing',
   'LinkedIn Recruiter',
 ]
 
@@ -50,8 +50,8 @@ const FUN_FACTS = [
   { emoji: '🐍', fact: 'Can debug a Python script before writing a job description for the role.' },
   { emoji: '🎙️', fact: 'Comfortable presenting to rooms of 5 or 500 - done both at university events.' },
   { emoji: '🧠', fact: 'Reads about behavioral economics and how cognitive biases show up in hiring decisions.' },
-  { emoji: '🏴‍☠️', fact: 'One Piece fan. Luffy said it best - "As long as I live, there are infinite chances." That is the recruiter mindset too: every rejection is just the next door.' },
-  { emoji: '⚡', fact: 'Black Clover fan. Asta\'s motto is "My magic is never giving up!" - no shortcuts, just relentless effort. Applies to sourcing passive candidates at midnight.' },
+  { emoji: '🏴‍☠️', fact: 'One Piece fan. Luffy said it best - "As long as I live, there are infinite chances." That is how I treat a failed workflow run or a rejected application: just the next door.' },
+  { emoji: '⚡', fact: 'Black Clover fan. Asta\'s motto is "My magic is never giving up!" - no shortcuts, just relentless effort. Applies to debugging a stubborn automation at midnight, and to sourcing passive candidates too.' },
 ]
 
 const cardContainer = {
@@ -97,7 +97,8 @@ export default function Persona() {
         initial="hidden"
         whileInView="show"
         viewport={{ once: false, margin: '-40px' }}
-        style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 14, marginBottom: 52 }}
+        className="beliefs-grid"
+        style={{ marginBottom: 52 }}
       >
         {BELIEFS.map(b => (
           <motion.div

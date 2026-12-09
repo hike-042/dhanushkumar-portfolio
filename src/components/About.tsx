@@ -3,21 +3,30 @@
 import { motion } from 'framer-motion'
 import SectionWrapper from './ui/section-wrapper'
 import TextReveal from './ui/text-reveal'
+import WordReveal from './ui/word-reveal'
 import SectionLabel from './ui/section-label'
 import CountUp from './ui/count-up'
-import TextScramble from './ui/text-scramble'
 
 const ease: [number, number, number, number] = [0.22, 1, 0.36, 1]
 
 const PILLARS = [
-  { icon: '🤝', name: 'Relationship Builder', desc: 'Builds genuine trust with candidates and hiring managers alike' },
-  { icon: '💻', name: 'Tech-Literate', desc: 'Understands JDs, tech stacks, and what engineering teams actually need' },
+  { icon: '🤖', name: 'Automation Builder', desc: 'Designs AI-driven workflows and agents that cut out repetitive work' },
+  { icon: '💻', name: 'Tech-Literate', desc: 'Reads specs, stacks and APIs, and knows what engineering teams actually need' },
+  { icon: '🤝', name: 'Relationship Builder', desc: 'Builds genuine trust with candidates, hiring managers and stakeholders' },
+  { icon: '⚙️', name: 'Process-Driven', desc: 'Brings structure: SOPs, tracking and quality management thinking' },
   { icon: '🎤', name: 'Communicator', desc: 'Public speaker, confident in rooms from campus to boardroom' },
-  { icon: '⚙️', name: 'Process-Driven', desc: 'Brings structure: SOPs, tracking, quality management thinking' },
-  { icon: '🤖', name: 'Automation', desc: 'Designs AI-driven workflows and automation pipelines that cut out repetitive work' },
 ]
 
 const SKILLS = [
+  {
+    group: 'Automation & AI',
+    items: [
+      { name: 'Workflow Automation', level: 85 },
+      { name: 'AI Tool Integration', level: 88 },
+      { name: 'Python Scripting', level: 80 },
+      { name: 'Process Automation (RPA)', level: 78 },
+    ],
+  },
   {
     group: 'Talent & HR',
     items: [
@@ -41,15 +50,6 @@ const SKILLS = [
       { name: 'Public Speaking', level: 88 },
       { name: 'Corporate Relations', level: 85 },
       { name: 'Team Leadership', level: 80 },
-    ],
-  },
-  {
-    group: 'Automation & AI',
-    items: [
-      { name: 'Workflow Automation', level: 85 },
-      { name: 'AI Tool Integration', level: 88 },
-      { name: 'Python Scripting', level: 80 },
-      { name: 'Process Automation (RPA)', level: 78 },
     ],
   },
 ]
@@ -83,7 +83,7 @@ export default function About() {
         className="font-fraunces"
         style={{ fontSize: 'clamp(1.8rem, 4vw, 2.6rem)', fontWeight: 400, lineHeight: 1.1, letterSpacing: '-.02em', marginBottom: 28 }}
       >
-        <TextScramble text="The automation engineer who still speaks HR." triggerOnHover delay={200} duration={1000} />
+        <WordReveal text={"The automation engineer\nwho still speaks HR."} />
       </h2>
 
       <TextReveal delay={0.12}>
@@ -228,7 +228,7 @@ export default function About() {
             degree: 'MBA - Human Resources',
             school: 'PES University, Bengaluru',
             year: '2024 - 2026',
-            badge: 'Pursuing',
+            badge: 'Completed',
             icon: 'MBA',
             highlights: ['Talent Acquisition', 'OB & HR Analytics', 'Summit Head'],
           },
@@ -295,10 +295,10 @@ export default function About() {
         style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginBottom: 48 }}
       >
         {[
-          'Automation Tools', 'Python', 'AI Tools', 'n8n / Zapier',
+          'Python', 'n8n / Zapier', 'AI Tools & LLMs', 'Automation Tools',
+          'MS Excel', 'Google Workspace',
           'LinkedIn Recruiter', 'Boolean Search', 'ATS Systems',
-          'MS Excel', 'Google Workspace', 'Canva',
-          'Applicant Tracking', 'JD Writing', 'Interview Coordination',
+          'JD Writing', 'Interview Coordination', 'Canva',
         ].map((tool, i) => (
           <motion.span
             key={tool}

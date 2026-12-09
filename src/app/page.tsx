@@ -8,6 +8,7 @@ import Marquee from '@/components/ui/marquee'
 import About from '@/components/About'
 import Experience from '@/components/Experience'
 import Projects from '@/components/Projects'
+import Automation from '@/components/Automation'
 import Contact from '@/components/Contact'
 import Persona from '@/components/Persona'
 import Gallery from '@/components/Gallery'
@@ -19,12 +20,14 @@ const Divider = () => (
 
 export default function Home() {
   return (
-    <main style={{ background: 'var(--bg)', minHeight: '100vh' }}>
+    <main id="main" tabIndex={-1} style={{ background: 'var(--bg)', minHeight: '100vh', outline: 'none' }}>
       <Navbar />
       <ScrollSkew>
         <Hero />
         <Marquee />
         <About />
+        <Divider />
+        <Automation />
         <Divider />
         <Experience />
         <Divider />

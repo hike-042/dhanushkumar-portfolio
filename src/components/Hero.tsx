@@ -6,16 +6,18 @@ import Image from 'next/image'
 import TextScramble from './ui/text-scramble'
 import AnimatedCTA from './ui/animated-cta'
 import useDeviceProfile from './ui/use-device-profile'
+import AgentBuild from './ui/agent-build'
+import AsciiPortrait from './ui/ascii-portrait'
+import { useMotionPaused } from './ui/motion-pause'
 
 const ease: [number, number, number, number] = [0.22, 1, 0.36, 1]
 
 const ROLES = [
   'AI Automation Engineer',
-  'Data Management',
-  'Data Analyst',
-  'AI-Assisted Builder',
-  'Problem Solver',
+  'Workflow & AI Agent Builder',
   'Tech + HR Bridge Builder',
+  'Data-Informed Problem Solver',
+  'Recruiter-turned-Automator',
 ]
 
 function MagneticButton({ children, style, href }: { children: React.ReactNode; style?: React.CSSProperties; href: string }) {
@@ -60,8 +62,8 @@ const block = {
 }
 
 const imgVariant = {
-  hidden: { clipPath: 'circle(0% at 50% 50%)', scale: 1.08 },
-  show: { clipPath: 'circle(150% at 50% 50%)', scale: 1, transition: { duration: 0.95, ease } },
+  hidden: { clipPath: 'inset(100% 0% 0% 0% round 28px)', scale: 1.04 },
+  show: { clipPath: 'inset(0% 0% 0% 0% round 28px)', scale: 1, transition: { duration: 1.05, ease, delay: 0.2 } },
 }
 
 export default function Hero() {
@@ -71,10 +73,12 @@ export default function Hero() {
   const disableHeavyMotion = isMobile || prefersReducedMotion
   const disableMouseParallax = isTouch || isTablet || disableHeavyMotion
 
+  const motionPaused = useMotionPaused()
   useEffect(() => {
+    if (motionPaused) return
     const t = setInterval(() => setRoleIdx(i => (i + 1) % ROLES.length), 2800)
     return () => clearInterval(t)
-  }, [])
+  }, [motionPaused])
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -142,47 +146,36 @@ export default function Hero() {
         variants={page}
         initial="hidden"
         animate="show"
-        className="hero-inner"
-        style={{
-          maxWidth: 1200,
-          margin: '0 auto',
-          width: '100%',
-          display: 'flex',
-          alignItems: 'center',
-          gap: 64,
-          flexWrap: 'wrap',
-          opacity,
-          position: 'relative',
-          zIndex: 1,
-        }}
+        className="hero-grid"
+        style={{ maxWidth: 1200, margin: '0 auto', width: '100%', opacity, position: 'relative', zIndex: 1 }}
       >
-        <motion.div variants={imgVariant} className="hero-img-wrap" style={{ flexShrink: 0, y: imgY, willChange: 'transform' }}>
-          <div className="profile-ring-wrap">
-            <div style={{ width: 'clamp(150px, 20vw, 220px)', height: 'clamp(150px, 20vw, 220px)', borderRadius: '50%', overflow: 'hidden', boxShadow: '0 8px 40px rgba(0,0,0,0.22)' }}>
-              <Image src="/profile-full.jpg" alt="Dhanush Kumar R" width={220} height={220} style={{ objectFit: 'cover', width: '100%', height: '100%' }} priority />
-            </div>
-          </div>
-        </motion.div>
-
-        <motion.div style={{ flex: 1, minWidth: 280, y: textY, willChange: 'transform' }}>
-          <motion.div variants={block} style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '7px 16px', background: 'rgba(var(--accent-rgb), 0.12)', border: '1px solid rgba(var(--accent-rgb), 0.28)', borderRadius: 20, marginBottom: 30 }}>
-            <span style={{ width: 7, height: 7, borderRadius: '50%', background: 'var(--accent)', display: 'inline-block', flexShrink: 0 }} />
-            <span style={{ fontSize: '.82rem', color: 'var(--accent)', fontWeight: 500, letterSpacing: '.05em', textTransform: 'uppercase' }}>
-              AI Automation Engineer · Netconnect Global (NCG)
+        {/* ── LEFT: identity + pitch ── */}
+        <motion.div className="hero-copy" style={{ minWidth: 0, y: textY, willChange: 'transform' }}>
+          <motion.div variants={block} className="hero-badge" data-agent="span.status" data-agent-order="1">
+            <span className="badge-flow" aria-hidden="true">
+              <i className="badge-node is-human" />
+              <i className="badge-node is-ai" />
+              <i className="badge-node is-human" />
+              <i className="badge-packet" />
+            </span>
+            <span className="badge-text">
+              <span className="badge-k">now</span>
+              <span className="badge-v">building AI workflows</span>
+              <span className="badge-at">@ <span className="hero-badge-org">Netconnect Global</span><span className="hero-badge-short">NCG</span></span>
             </span>
           </motion.div>
 
-          <motion.h1 variants={block} className="font-fraunces" style={{ fontSize: 'clamp(2.8rem, 7vw, 5.5rem)', fontWeight: 400, lineHeight: 0.96, letterSpacing: '-.03em', marginBottom: 12 }}>
+          <motion.h1 variants={block} className="font-fraunces hero-name" data-agent="h1.hero-name" data-agent-order="2">
             <TextScramble text="Dhanush" delay={300} duration={1000} />
             <br />
             <TextScramble text="Kumar R" delay={600} duration={1000} className="gradient-text" style={{ fontStyle: 'italic' }} />
           </motion.h1>
 
-          <motion.p variants={block} className="font-fraunces" style={{ fontSize: 'clamp(1rem, 2vw, 1.15rem)', fontWeight: 300, color: 'var(--text-2)', fontStyle: 'italic', marginBottom: 16 }}>
-            aka Arco · PES University Bengaluru · MBA HR &apos;26
+          <motion.p variants={block} className="font-fraunces" data-agent="p.alias" data-agent-order="4" style={{ fontSize: 'clamp(1rem, 2vw, 1.15rem)', fontWeight: 300, color: 'var(--text-2)', fontStyle: 'italic', marginBottom: 18 }}>
+            aka Arco · Engineer by degree, people person by choice
           </motion.p>
 
-          <motion.div variants={block} style={{ height: 28, overflow: 'hidden', marginBottom: 28, position: 'relative' }}>
+          <motion.div variants={block} className="hero-role" data-agent="span.role-ticker" data-agent-order="6" style={{ height: 28, overflow: 'hidden', marginBottom: 26, position: 'relative', display: 'flex' }}>
             <AnimatePresence mode="wait">
               <motion.span
                 key={roleIdx}
@@ -190,38 +183,33 @@ export default function Hero() {
                 animate={{ y: 0, opacity: 1 }}
                 exit={{ y: -22, opacity: 0 }}
                 transition={{ duration: 0.38, ease }}
-                style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '.92rem', fontWeight: 500, color: 'var(--accent)', letterSpacing: '.02em', position: 'absolute', whiteSpace: 'nowrap' }}
+                className="font-mono"
+                style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '.86rem', fontWeight: 500, color: 'var(--accent)', letterSpacing: '.01em', whiteSpace: 'nowrap' }}
               >
-                <motion.span animate={{ x: [0, 4, 0] }} transition={{ duration: 0.6, delay: 0.2 }} style={{ fontSize: '.8rem', opacity: 0.7 }}>
-                  →
-                </motion.span>
+                <span style={{ opacity: 0.6 }}>&gt;</span>
                 {ROLES[roleIdx]}
                 <span className="typewriter-cursor" />
               </motion.span>
             </AnimatePresence>
           </motion.div>
 
-          <motion.div variants={block} style={{ maxWidth: 540, marginBottom: 36 }}>
-            <p style={{ fontSize: '1.1rem', fontWeight: 500, color: 'var(--text)', lineHeight: 1.5, marginBottom: 10 }}>
-              A technical mind with a passion for people.
+          <motion.div variants={block} data-agent="p.pitch" data-agent-order="7" style={{ maxWidth: 560, marginBottom: 34 }}>
+            <p style={{ fontSize: 'clamp(1.05rem, 1.6vw, 1.2rem)', fontWeight: 500, color: 'var(--text)', lineHeight: 1.5, marginBottom: 12 }}>
+              I build AI automations for work that is really about people.
             </p>
             <p style={{ fontSize: '1rem', fontWeight: 300, color: 'var(--text-2)', lineHeight: 1.8 }}>
-              I combine a Computer Science degree with an MBA in HR to recruit smarter, understanding both what an engineering manager needs and what makes a candidate exceptional. That&apos;s a rare combination in Talent Acquisition, and I use it every day.
+              A BE in Computer Science and an MBA in HR. I&apos;ve sourced and screened candidates, run placement outreach and coordinated hiring, and now I design the workflows and AI agents that take the repetitive parts off people&apos;s plates. I speak both engineer and HR, and I build for both.
             </p>
           </motion.div>
 
-          <motion.blockquote variants={block} style={{ fontSize: '1rem', fontWeight: 300, color: 'var(--text-3)', lineHeight: 1.7, borderLeft: '2px solid var(--accent)', paddingLeft: 16, marginBottom: 40, fontStyle: 'italic', maxWidth: 460 }}>
-            &ldquo;Everyone is exceptional in their own way. They just need the right opportunity to write their story.&rdquo;
-          </motion.blockquote>
-
-          <motion.div variants={block} className="hero-cta-row" style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginBottom: 52 }}>
-            <MagneticButton href="#experience" style={{ padding: '15px 34px', background: 'var(--accent)', color: '#fff', borderRadius: 8, fontSize: '.95rem', fontWeight: 500, letterSpacing: '.02em' }}>
-              View My Work
+          <motion.div variants={block} className="hero-cta-row" data-agent="nav.cta-row" data-agent-order="9" style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginBottom: 40 }}>
+            <MagneticButton href="#automation" style={{ padding: '15px 30px', background: 'var(--accent)', color: '#fff', borderRadius: 999, fontSize: '.95rem', fontWeight: 500, letterSpacing: '.02em' }}>
+              See How I Build
             </MagneticButton>
             <AnimatedCTA href="#contact">Get in Touch</AnimatedCTA>
           </motion.div>
 
-          <motion.div variants={block} style={{ marginBottom: 36 }}>
+          <motion.div variants={block} data-agent="ul.socials" data-agent-order="10" style={{ width: 'fit-content' }}>
             <ul className="social-icons">
               <li className="icon-content">
                 <a href="https://www.linkedin.com/in/dhanush-kumar-97a6b5182/" data-social="linkedin" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
@@ -246,26 +234,62 @@ export default function Hero() {
               </li>
             </ul>
           </motion.div>
+        </motion.div>
 
-          <motion.div variants={block} style={{ display: 'flex', gap: 0, flexWrap: 'wrap', borderTop: '1px solid var(--line)', paddingTop: 28 }}>
-            {[
-              { num: 'MBA', label: 'HR Specialization' },
-              { num: 'BE CSE', label: 'Tech Foundation' },
-              { num: 'Bengaluru', label: 'Location' },
-              { num: '2026', label: 'Available From' },
-            ].map((stat, i) => (
-              <div key={stat.label} style={{ paddingRight: 28, marginRight: 28, borderRight: i < 3 ? '1px solid var(--line)' : 'none', marginBottom: 8 }}>
-                <div className="font-fraunces" style={{ fontSize: '1.25rem', fontWeight: 400, color: 'var(--text)', letterSpacing: '-.02em' }}>
-                  {stat.num}
-                </div>
-                <div style={{ fontSize: '.78rem', color: 'var(--text-3)', fontWeight: 400, letterSpacing: '.06em', textTransform: 'uppercase' }}>
-                  {stat.label}
-                </div>
-              </div>
-            ))}
+        {/* ── RIGHT: portrait card ── */}
+        <motion.div variants={block} className="hero-visual" style={{ y: imgY, willChange: 'transform' }}>
+          <motion.div variants={imgVariant} className="hero-portrait" data-agent="img.portrait" data-agent-order="3">
+            <Image src="/profile-full.jpg" alt="Dhanush Kumar R" fill sizes="(max-width: 900px) 70vw, 380px" style={{ objectFit: 'cover', objectPosition: 'center 20%' }} priority />
+            <AsciiPortrait src="/profile-full.jpg" posY={0.2} />
+            <div className="hero-portrait-shade" />
+            <blockquote className="font-fraunces hero-portrait-quote">
+              &ldquo;Everyone is exceptional in their own way. They just need the right opportunity to write their story.&rdquo;
+            </blockquote>
+          </motion.div>
+
+          <motion.div
+            className="hero-chip hero-chip--top glass" data-agent="aside.chip-ai" data-agent-order="5"
+            animate={disableHeavyMotion ? undefined : { y: [0, -8, 0] }}
+            transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
+          >
+            <span className="font-mono" style={{ color: 'var(--accent)' }}>⚡ workflow.run()</span>
+            <span style={{ color: 'var(--text-2)' }}>AI agents · automations</span>
+          </motion.div>
+
+          <motion.div
+            className="hero-chip hero-chip--bottom glass" data-agent="aside.chip-hr" data-agent-order="8"
+            animate={disableHeavyMotion ? undefined : { y: [0, 8, 0] }}
+            transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut', delay: 0.6 }}
+          >
+            <span style={{ fontSize: '1.1rem' }}>🤝</span>
+            <span>
+              <strong style={{ display: 'block', color: 'var(--text)', fontWeight: 500 }}>Tech × HR</strong>
+              <span style={{ color: 'var(--text-2)' }}>BE CSE + MBA HR</span>
+            </span>
           </motion.div>
         </motion.div>
+
+        {/* ── STATS ROW ── */}
+        <motion.div variants={block} className="hero-stats" data-agent="ul.stats" data-agent-order="11">
+          {[
+            { num: 'BE CSE', label: 'Engineering roots' },
+            { num: 'MBA HR', label: 'People lens' },
+            { num: 'NCG', label: 'Automating, now' },
+            { num: 'Bengaluru', label: 'Based in' },
+          ].map(stat => (
+            <div key={stat.label} className="hero-stat">
+              <div className="font-fraunces" style={{ fontSize: '1.3rem', fontWeight: 400, color: 'var(--text)', letterSpacing: '-.02em' }}>
+                {stat.num}
+              </div>
+              <div style={{ fontSize: '.72rem', color: 'var(--text-3)', fontWeight: 400, letterSpacing: '.08em', textTransform: 'uppercase' }}>
+                {stat.label}
+              </div>
+            </div>
+          ))}
+        </motion.div>
       </motion.div>
+
+      <AgentBuild containerRef={sectionRef} />
 
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 2.2, duration: 0.8 }} className="scroll-hint" style={{ position: 'absolute', bottom: 28, left: '50%', transform: 'translateX(-50%)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, zIndex: 1, pointerEvents: 'none' }}>
         <span style={{ fontSize: '.6rem', color: 'var(--text-3)', letterSpacing: '.14em', textTransform: 'uppercase', fontWeight: 400 }}>
