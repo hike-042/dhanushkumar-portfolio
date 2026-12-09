@@ -11,7 +11,22 @@ import { motion, AnimatePresence } from 'framer-motion'
  * inside the container and "ships" it, so the page assembles itself as you
  * scroll. Each element is built when it scrolls into view; anything already
  * scrolled past is shown straight away. OS reduced motion skips it entirely.
+ *
+ * Each element builds according to its kind: headings and copy type in,
+ * cards are drawn as a wireframe and then filled, photos develop like a print.
  */
+
+type Kind = 'text' | 'card' | 'media'
+
+const kindOf = (el: HTMLElement): Kind => {
+  const tag = el.tagName
+  const label = el.dataset.agent ?? ''
+  if (/^(H[1-6]|P|SPAN|BLOCKQUOTE)$/.test(tag) || /^(h[1-6]|p|span)\./.test(label)) return 'text'
+  if (/^(IMG|SVG|FIGURE|PICTURE|CANVAS)$/i.test(tag)) return 'media'
+  const imgs = el.querySelectorAll('img').length
+  if (imgs && (el.textContent ?? '').trim().length < 60) return 'media'
+  return 'card'
+}
 
 const AGENTS = [
   { id: 'sourcer', name: 'Sourcer', color: '#a78bfa' },
@@ -21,7 +36,8 @@ const AGENTS = [
 ] as const
 
 const TRAVEL = 340 // ms for a cursor to reach its target
-const SHIP = 240 // ms the box is shown before the element appears
+const SHIP = 240 // ms the box is shown before a text element appears
+const SHIP_WIRE = 480 // cards and photos show a wireframe / undeveloped print for longer
 const BOX_LINGER = 650 // ms a box stays after its element appears
 
 interface Box {
@@ -66,7 +82,10 @@ export default function AgentBuild({ containerRef, waitForIntro = false, grid = 
     if (!targets.length) return
 
     root.classList.add('is-agent-building')
-    targets.forEach(el => el.removeAttribute('data-built'))
+    targets.forEach(el => {
+      el.removeAttribute('data-built')
+      if (!el.dataset.agentKind) el.dataset.agentKind = kindOf(el)
+    })
 
     const timers: number[] = []
     const later = (fn: () => void, ms: number) => timers.push(window.setTimeout(fn, ms))
@@ -80,6 +99,7 @@ export default function AgentBuild({ containerRef, waitForIntro = false, grid = 
 
     const reveal = (el: HTMLElement) => {
       if (el.hasAttribute('data-built')) return
+      el.removeAttribute('data-agent-phase')
       el.setAttribute('data-built', 'true')
       el.dispatchEvent(new Event('agent-built'))
       left -= 1
@@ -105,7 +125,8 @@ export default function AgentBuild({ containerRef, waitForIntro = false, grid = 
       const box: Box = {
         key: `${el.dataset.agent}-${Math.round(r.top)}-${agentIdx}`,
         x: r.left - base.left,
-        y: r.top - base.top,
+        // hidden elements sit a few px low (CSS translate); box the resting spot
+        y: r.top - base.top - (el.dataset.agentKind === 'text' ? 4 : 10),
         w: r.width,
         h: r.height,
         label: `${el.dataset.agent} ${Math.round(r.width)}×${Math.round(r.height)}`,
@@ -127,9 +148,14 @@ export default function AgentBuild({ containerRef, waitForIntro = false, grid = 
           cs.map((c, ci) => (ci === agentIdx ? { x: box.x + Math.min(box.w * 0.72, box.w - 14), y: box.y + Math.min(box.h * 0.4, 60), visible: true } : c)),
         )
       }, 30)
-      later(() => setBoxes(bs => [...bs, box]), TRAVEL)
-      later(() => reveal(el), TRAVEL + SHIP)
-      later(() => setBoxes(bs => bs.filter(b => b.key !== box.key)), TRAVEL + SHIP + BOX_LINGER)
+      const wire = el.dataset.agentKind !== 'text'
+      const ship = wire ? SHIP_WIRE : SHIP
+      later(() => {
+        setBoxes(bs => [...bs, box])
+        if (wire && !el.hasAttribute('data-built')) el.setAttribute('data-agent-phase', 'wire')
+      }, TRAVEL)
+      later(() => reveal(el), TRAVEL + ship)
+      later(() => setBoxes(bs => bs.filter(b => b.key !== box.key)), TRAVEL + ship + BOX_LINGER)
     }
 
     const pump = () => {
@@ -179,7 +205,10 @@ export default function AgentBuild({ containerRef, waitForIntro = false, grid = 
       timers.forEach(t => window.clearTimeout(t))
       io?.disconnect()
       root.classList.remove('is-agent-building')
-      targets.forEach(el => el.setAttribute('data-built', 'true'))
+      targets.forEach(el => {
+        el.removeAttribute('data-agent-phase')
+        el.setAttribute('data-built', 'true')
+      })
     }
   }, [containerRef, waitForIntro])
 
