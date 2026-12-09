@@ -1,5 +1,6 @@
 'use client'
 
+import { useEffect, useRef, useState } from 'react'
 import WordReveal from './ui/word-reveal'
 import SectionLabel from './ui/section-label'
 import AgentSection from './ui/agent-section'
@@ -89,18 +90,21 @@ const POSTS = [
     date: 'Jun 6, 2025',
     excerpt: 'Hostel life, pandemic memories, and a roommate who became a brother. What no curriculum teaches.',
     tag: 'Life',
+    cover: { word: 'Degree+', bg: '#2a3d2f', ink: '#d9f0c9', motif: '🎓' },
   },
   {
     title: 'Mass on Screen, Humble in Life',
     date: 'Jun 3, 2025',
     excerpt: "Why I'll always watch Ajith. Not for the blockbusters, but because he's proof that humility and mass can coexist.",
     tag: 'Cinema',
+    cover: { word: 'Mass.', bg: '#3b1d1d', ink: '#ffd2b0', motif: '🎬' },
   },
   {
     title: 'From Classroom Desks to MBA',
     date: 'Jun 3, 2025',
     excerpt: "If you knew me in school, you remember 'that guy'. A story of reinvention, failure, and finding your people.",
     tag: 'Journey',
+    cover: { word: 'Again.', bg: '#1d2a44', ink: '#cfe0ff', motif: '🧭' },
   },
 ]
 const BLOG = 'https://dhanushkumarr.blogspot.com/'
@@ -211,6 +215,105 @@ function PreviewArt({ kind }: { kind: Preview }) {
   }
 }
 
+/* Writing list with a floating preview: hover a title and a cover card
+   follows the pointer, lagging a little and tilting with its speed. The
+   covers sit stacked in one strip that slides to the hovered post. */
+function WritingList() {
+  const listRef = useRef<HTMLOListElement>(null)
+  const cardRef = useRef<HTMLLIElement>(null)
+  const [active, setActive] = useState<number | null>(null)
+  const [last, setLast] = useState(0)
+
+  useEffect(() => {
+    const list = listRef.current
+    const card = cardRef.current
+    if (!list || !card) return
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+    const target = { x: 0, y: 0 }
+    const pos = { x: 0, y: 0 }
+    let started = false
+    let raf = 0
+    const onMove = (e: PointerEvent) => {
+      const r = list.getBoundingClientRect()
+      target.x = e.clientX - r.left
+      target.y = e.clientY - r.top
+      if (!started) {
+        pos.x = target.x
+        pos.y = target.y
+        started = true
+      }
+    }
+    const tick = () => {
+      const vx = target.x - pos.x
+      pos.x += vx * 0.12
+      pos.y += (target.y - pos.y) * 0.12
+      const tilt = Math.max(-14, Math.min(14, vx * 0.08))
+      card.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0) translate(-50%, -50%) rotate(${tilt.toFixed(2)}deg)`
+      raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    list.addEventListener('pointermove', onMove)
+    return () => {
+      cancelAnimationFrame(raf)
+      list.removeEventListener('pointermove', onMove)
+    }
+  }, [])
+
+  const show = (i: number) => {
+    setActive(i)
+    setLast(i)
+  }
+
+  return (
+    <ol ref={listRef} className="wr-list" onPointerLeave={() => setActive(null)}>
+      {POSTS.map((p, i) => (
+        <li key={p.title} data-agent={`li.post-${i + 1}`}>
+          <a
+            href={BLOG}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="wr-row"
+            onPointerEnter={() => show(i)}
+            onFocus={() => setLast(i)}
+          >
+            <span className="wr-num font-fraunces" aria-hidden="true">
+              {String(i + 1).padStart(2, '0')}
+            </span>
+            <span className="wr-main">
+              <span className="wr-meta font-mono">
+                <b>{p.tag}</b> · {p.date}
+              </span>
+              <span className="wr-title font-fraunces">{p.title}</span>
+              <span className="wr-excerpt">{p.excerpt}</span>
+            </span>
+            <span className="wr-arrow" aria-hidden="true">
+              ↗
+            </span>
+          </a>
+        </li>
+      ))}
+
+      <li ref={cardRef} className={`wr-float${active !== null ? ' is-on' : ''}`} aria-hidden="true">
+        <div className="wr-float-strip" style={{ transform: `translateY(${-last * 100}%)` }}>
+          {POSTS.map(p => (
+            <div key={p.title} className="wr-cover" style={{ background: p.cover.bg, color: p.cover.ink }}>
+              <span className="wr-cover-top font-mono">
+                <b>{p.tag}</b>
+                <span>{p.date}</span>
+              </span>
+              <span className="wr-cover-motif">{p.cover.motif}</span>
+              <span className="wr-cover-word font-fraunces">{p.cover.word}</span>
+              <span className="wr-cover-foot font-mono">dhanush on the map</span>
+            </div>
+          ))}
+        </div>
+      </li>
+    </ol>
+  )
+}
+
 export default function Projects() {
   return (
     <AgentSection id="projects">
@@ -291,27 +394,7 @@ export default function Projects() {
         <p>Personal essays on college, cinema and reinvention. Not about work, which is exactly why I write them.</p>
       </div>
 
-      <ol className="wr-list">
-        {POSTS.map((p, i) => (
-          <li key={p.title} data-agent={`li.post-${i + 1}`}>
-            <a href={BLOG} target="_blank" rel="noopener noreferrer" className="wr-row">
-              <span className="wr-num font-fraunces" aria-hidden="true">
-                {String(i + 1).padStart(2, '0')}
-              </span>
-              <span className="wr-main">
-                <span className="wr-meta font-mono">
-                  <b>{p.tag}</b> · {p.date}
-                </span>
-                <span className="wr-title font-fraunces">{p.title}</span>
-                <span className="wr-excerpt">{p.excerpt}</span>
-              </span>
-              <span className="wr-arrow" aria-hidden="true">
-                ↗
-              </span>
-            </a>
-          </li>
-        ))}
-      </ol>
+      <WritingList />
     </AgentSection>
   )
 }

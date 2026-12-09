@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { motion, AnimatePresence, useScroll } from 'framer-motion'
+import { smoothScrollTo } from './smooth-scroll'
 
 export default function BackToTop() {
   const [visible, setVisible] = useState(false)
@@ -17,7 +18,7 @@ export default function BackToTop() {
   }, [scrollYProgress])
 
   function scrollToTop() {
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    smoothScrollTo(0)
   }
 
   const circumference = 2 * Math.PI * 20
@@ -28,6 +29,7 @@ export default function BackToTop() {
       {visible && (
         <motion.button
           key="back-to-top"
+          className="btt"
           data-cursor="Top"
           onClick={scrollToTop}
           initial={{ opacity: 0, scale: 0.7, y: 12 }}

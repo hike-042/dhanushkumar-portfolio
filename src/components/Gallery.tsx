@@ -5,6 +5,7 @@ import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import AgentSection from './ui/agent-section'
 import SectionLabel from './ui/section-label'
 import WordReveal from './ui/word-reveal'
+import LiquidImage from './ui/liquid-image'
 
 const photos = [
   '/gallery/photo1.jpg',
@@ -106,6 +107,7 @@ function Stories() {
                 draggable={false}
                 loading={a > 1 ? 'lazy' : undefined}
               />
+              {isCur && !reduced && <LiquidImage src={src} />}
               <span className="cf-shine" aria-hidden="true" />
 
               {isCur ? (
