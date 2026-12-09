@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import WordReveal from './ui/word-reveal'
 import SectionLabel from './ui/section-label'
 import AgentSection from './ui/agent-section'
+import HScroll from './ui/h-scroll'
 
 type Preview = 'globe' | 'risk' | 'chat' | 'comet' | 'store' | 'venue'
 
@@ -326,6 +327,7 @@ export default function Projects() {
         GitHub.
       </p>
 
+      <HScroll count={PROJECTS.length + 1} label="Project">
       <div className="pj-grid">
         {PROJECTS.map(p => (
           <article key={p.id} className={`pj-card spot${p.size === 'wide' ? ' is-wide' : ''}`} data-agent={`article.${p.id}`}>
@@ -381,6 +383,7 @@ export default function Projects() {
           </div>
         </aside>
       </div>
+      </HScroll>
 
       {/* ── Writing ── */}
       <div className="wr-head" data-agent="header.writing">
