@@ -306,29 +306,158 @@
 .edu-tags { display: flex; flex-wrap: wrap; gap: 6px; }
 .edu-tags span { font-size: .68rem; padding: 3px 10px; border-radius: 20px; background: var(--bg); border: 1px solid var(--line); color: var(--text-2); }
 
-/* ── Tools: two opposite marquee rows ── */
-.tool-rows {
+/* ── Tools: orbit system + detail panel ── */
+.orbit-wrap {
   display: grid;
-  gap: 10px;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-}
-.tool-row { overflow: hidden; }
-.tool-track { display: flex; gap: 10px; width: max-content; animation: tool-scroll 38s linear infinite; }
-.tool-row.is-reverse .tool-track { animation-direction: reverse; animation-duration: 44s; }
-.tool-rows:hover .tool-track { animation-play-state: paused; }
-@keyframes tool-scroll { to { transform: translateX(calc(-50% - 5px)); } }
-.tool-chip {
-  font-size: .82rem;
-  padding: 9px 18px;
-  border-radius: 999px;
-  background: var(--bg-card);
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 28px;
+  align-items: center;
+  padding: 28px;
   border: 1px solid var(--line);
-  color: var(--text-2);
-  white-space: nowrap;
+  border-radius: 22px;
+  background:
+    radial-gradient(circle at 28% 50%, rgba(var(--accent-rgb), .10), transparent 55%),
+    var(--bg-card);
+  overflow: hidden;
 }
-.tool-chip.is-tech { color: var(--text); border-color: rgba(var(--accent-rgb), .3); }
-.tool-chip.is-tech::before { content: '◆'; color: var(--accent); font-size: .55rem; margin-right: 8px; vertical-align: 2px; }
+.orbit {
+  position: relative;
+  width: 100%;
+  max-width: 540px;
+  aspect-ratio: 1;
+  margin: 0 auto;
+  container-type: inline-size;
+  --spin: 80s;
+}
+.orbit-grid {
+  position: absolute; inset: 0; border-radius: 50%;
+  background-image: radial-gradient(circle, rgba(var(--accent-rgb), .18) 1px, transparent 1.2px);
+  background-size: 18px 18px;
+  -webkit-mask-image: radial-gradient(circle, #000 30%, transparent 70%);
+  mask-image: radial-gradient(circle, #000 30%, transparent 70%);
+  opacity: .5;
+}
+.orb-ring { position: absolute; inset: 0; animation: orb-spin var(--spin) linear infinite; --r: 24cqw; }
+.orb-ring.is-talent { --r: 41cqw; animation-direction: reverse; animation-duration: calc(var(--spin) * 1.4); }
+.orb-track {
+  position: absolute; left: 50%; top: 50%;
+  width: calc(var(--r) * 2); height: calc(var(--r) * 2);
+  translate: -50% -50%;
+  border-radius: 50%;
+  border: 1px dashed color-mix(in srgb, var(--text-3) 45%, transparent);
+  transition: border-color .4s;
+}
+.orb-ring.is-tech .orb-track { border-style: solid; border-color: rgba(var(--accent-rgb), .28); }
+.orb-ring.has-active .orb-track { border-color: rgba(var(--accent-rgb), .55); }
+.orb-ring.is-talent.has-active .orb-track { border-color: color-mix(in srgb, var(--human) 60%, transparent); }
+/* a comet that rides each track */
+.orb-track::after {
+  content: ''; position: absolute; top: -3px; left: 50%; width: 6px; height: 6px; border-radius: 50%;
+  background: var(--accent); box-shadow: 0 0 12px 3px rgba(var(--accent-rgb), .7);
+}
+.orb-ring.is-talent .orb-track::after { background: var(--human); box-shadow: 0 0 12px 3px color-mix(in srgb, var(--human) 70%, transparent); top: auto; bottom: -3px; }
+.orb-slot {
+  position: absolute; left: 50%; top: 50%; width: 0; height: 0;
+  transform: rotate(var(--a)) translateX(var(--r)) rotate(calc(-1 * var(--a)));
+}
+.orb-beam {
+  position: absolute; left: 0; top: 0; height: 1px; width: var(--r);
+  transform-origin: left center;
+  rotate: calc(var(--a) + 180deg);
+  background: linear-gradient(90deg, var(--accent), rgba(var(--accent-rgb), 0));
+  box-shadow: 0 0 8px rgba(var(--accent-rgb), .6);
+  pointer-events: none;
+  animation: orb-beam .5s var(--ease-out, ease-out) both;
+}
+.orb-ring.is-talent .orb-beam { background: linear-gradient(90deg, var(--human), transparent); box-shadow: 0 0 8px color-mix(in srgb, var(--human) 60%, transparent); }
+@keyframes orb-beam { from { scale: 0 1; } }
+.orb-node {
+  position: absolute; left: 0; top: 0;
+  translate: -50% -50%;
+  display: inline-flex; align-items: center; gap: 7px;
+  white-space: nowrap;
+  font-size: clamp(.62rem, 1.45cqw, .78rem);
+  padding: 6px 12px 6px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg) 85%, transparent);
+  backdrop-filter: blur(6px);
+  color: var(--text-2);
+  cursor: pointer;
+  animation: orb-spin var(--spin) linear infinite reverse;
+  transition: color .25s, border-color .25s, box-shadow .25s, scale .25s, background .25s;
+}
+.orb-ring.is-talent .orb-node { animation-direction: normal; animation-duration: calc(var(--spin) * 1.4); }
+.orb-node b { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); flex: none; }
+.orb-ring.is-talent .orb-node b { background: var(--human); }
+.orb-ring.is-tech .orb-node { color: var(--text); }
+.orb-node:hover, .orb-node.is-active { scale: 1.12; color: var(--text); border-color: var(--accent); box-shadow: 0 0 0 4px rgba(var(--accent-rgb), .12), 0 0 28px rgba(var(--accent-rgb), .35); background: var(--bg-card); z-index: 2; }
+.orb-ring.is-talent .orb-node.is-active, .orb-ring.is-talent .orb-node:hover { border-color: var(--human); box-shadow: 0 0 0 4px color-mix(in srgb, var(--human) 14%, transparent), 0 0 28px color-mix(in srgb, var(--human) 35%, transparent); }
+.orbit:hover .orb-ring, .orbit:hover .orb-node { animation-play-state: paused; }
+.orb-core {
+  position: absolute; left: 50%; top: 50%; translate: -50% -50%;
+  width: 19cqw; height: 19cqw; border-radius: 50%;
+  display: grid; place-content: center; text-align: center;
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--accent) 40%, var(--bg-card)), var(--bg-card) 70%);
+  border: 1px solid rgba(var(--accent-rgb), .5);
+  box-shadow: 0 0 40px rgba(var(--accent-rgb), .25), inset 0 0 20px rgba(var(--accent-rgb), .15);
+}
+.orb-core strong { font-size: 6cqw; line-height: 1; color: var(--text); font-weight: 400; }
+.orb-core span.font-mono { font-size: clamp(.5rem, 1.5cqw, .64rem); color: var(--text-3); letter-spacing: .08em; margin-top: 4px; }
+.orb-pulse {
+  position: absolute; inset: -1px; border-radius: 50%;
+  border: 1px solid rgba(var(--accent-rgb), .5);
+  animation: orb-pulse 3.2s var(--ease-out, ease-out) infinite;
+}
+.orb-pulse + .orb-pulse { animation-delay: 1.6s; }
+@keyframes orb-spin { to { rotate: 360deg; } }
+@keyframes orb-pulse { from { scale: 1; opacity: .8; } to { scale: 2.3; opacity: 0; } }
+
+/* detail panel */
+.orbit-panel { display: grid; gap: 16px; min-width: 0; }
+.orbit-panel-head { display: flex; justify-content: space-between; font-size: .66rem; letter-spacing: .12em; text-transform: uppercase; color: var(--text-3); }
+.orbit-panel-head span:first-child { display: inline-flex; align-items: center; gap: 8px; color: var(--text-2); }
+.orbit-key { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+.orbit-key.is-talent { background: var(--human); box-shadow: 0 0 10px var(--human); }
+.orbit-detail { min-height: 148px; }
+.orbit-detail h4 { font-size: clamp(1.7rem, 3vw, 2.3rem); font-weight: 400; color: var(--text); margin: 0 0 10px; letter-spacing: -.01em; }
+.orbit-detail p { font-size: .92rem; font-weight: 300; line-height: 1.65; color: var(--text-2); margin: 0 0 14px; max-width: 42ch; }
+.orbit-where { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.orbit-where .font-mono { font-size: .62rem; letter-spacing: .1em; text-transform: uppercase; color: var(--text-3); margin-right: 4px; }
+.orbit-where em { font-style: normal; font-size: .72rem; padding: 3px 10px; border-radius: 20px; border: 1px solid rgba(var(--accent-rgb), .35); color: var(--accent); background: rgba(var(--accent-rgb), .08); }
+.orbit-progress { height: 2px; border-radius: 2px; background: var(--line); overflow: hidden; }
+.orbit-progress i { display: block; height: 100%; background: var(--accent); transform-origin: left; animation: orbit-fill linear both; }
+@keyframes orbit-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.orbit-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.orbit-chip {
+  font: inherit; font-size: .72rem; cursor: pointer;
+  padding: 5px 11px; border-radius: 999px;
+  border: 1px solid var(--line); background: transparent; color: var(--text-3);
+  transition: color .2s, border-color .2s, background .2s;
+}
+.orbit-chip:hover { color: var(--text); border-color: var(--text-3); }
+.orbit-chip.is-active { color: var(--bg); background: var(--accent); border-color: var(--accent); }
+.orbit-chip.is-talent.is-active { background: var(--human); border-color: var(--human); }
+.orbit-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+@media (max-width: 960px) {
+  .orbit-wrap { grid-template-columns: 1fr; padding: 22px; }
+  .orbit { max-width: 480px; }
+}
+@media (max-width: 560px) {
+  .orbit-wrap { padding: 16px; gap: 18px; }
+  .orbit { max-width: 360px; }
+  .orb-ring.is-talent { --r: 40cqw; }
+  .orb-node { padding: 5px 10px 5px 8px; gap: 6px; font-size: .68rem; }
+  .orb-node:not(.is-active) { font-size: 0; gap: 0; padding: 5px; }
+  .orb-node:not(.is-active) b { box-shadow: 0 0 8px var(--accent); }
+  .orb-ring.is-talent .orb-node:not(.is-active) b { box-shadow: 0 0 8px var(--human); }
+  .orb-node.is-active { z-index: 3; }
+  .orbit-detail { min-height: 170px; }
+}
+@media (hover: none) {
+  .orbit:hover .orb-ring, .orbit:hover .orb-node { animation-play-state: running; }
+}
 
 /* ── Fit report ── */
 .fit-report {
@@ -445,9 +574,7 @@
   .about-path li { grid-template-columns: 1fr; gap: 2px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .tool-track { animation: none; flex-wrap: wrap; width: auto; }
-  .tool-track > :nth-child(n + 9) { display: none; }
-  .tool-rows { mask-image: none; -webkit-mask-image: none; }
+  .orb-ring, .orb-node, .orb-pulse { animation: none; }
 }
 
 /* ═══ HOW I BUILD ═══ */

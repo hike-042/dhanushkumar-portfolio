@@ -4,6 +4,7 @@ import { motion } from 'framer-motion'
 import AgentSection from './ui/agent-section'
 import WordReveal from './ui/word-reveal'
 import SectionLabel from './ui/section-label'
+import ToolOrbit from './ui/tool-orbit'
 
 const ease: [number, number, number, number] = [0.22, 1, 0.36, 1]
 
@@ -75,8 +76,6 @@ const EDUCATION = [
   },
 ]
 
-const TOOLS_A = ['Python', 'n8n', 'Zapier', 'LLM APIs', 'AI Agents', 'Next.js', 'FastAPI', 'Webhooks & APIs']
-const TOOLS_B = ['LinkedIn Recruiter', 'Boolean & X-Ray', 'ATS Systems', 'MS Excel', 'Google Workspace', 'JD Writing', 'Interview Coordination', 'Canva']
 
 const BRING = [
   'Automation-first mindset: scripts and AI agents over manual work',
@@ -285,21 +284,10 @@ export default function About() {
         ))}
       </div>
 
-      {/* ── Tools marquee ── */}
+      {/* ── Tools orbit ── */}
       <SectionLabel style={{ marginTop: 72 }}>Tools &amp; Platforms</SectionLabel>
-      <div className="tool-rows" data-agent="div.toolbelt">
-        <span className="sr-only">{[...TOOLS_A, ...TOOLS_B].join(', ')}</span>
-        {[TOOLS_A, TOOLS_B].map((row, r) => (
-          <div key={r} className={`tool-row${r ? ' is-reverse' : ''}`} aria-hidden="true">
-            <div className="tool-track">
-              {[...row, ...row].map((t, i) => (
-                <span key={i} className={`tool-chip${r === 0 ? ' is-tech' : ''}`}>
-                  {t}
-                </span>
-              ))}
-            </div>
-          </div>
-        ))}
+      <div data-agent="div.toolbelt">
+        <ToolOrbit />
       </div>
 
       {/* ── Fit report ── */}
