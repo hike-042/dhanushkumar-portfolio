@@ -5,7 +5,6 @@ import { motion, AnimatePresence } from 'framer-motion'
 import SectionLabel from './ui/section-label'
 import WordReveal from './ui/word-reveal'
 import useDeviceProfile from './ui/use-device-profile'
-import { useMotionPaused } from './ui/motion-pause'
 
 const ease: [number, number, number, number] = [0.22, 1, 0.36, 1]
 
@@ -102,8 +101,7 @@ const STACK = ['Python', 'n8n', 'Zapier', 'LLM APIs', 'AI Agents', 'Google Works
 
 export default function Automation() {
   const { prefersReducedMotion: osReduced } = useDeviceProfile()
-  const paused = useMotionPaused()
-  const prefersReducedMotion = osReduced || paused
+  const prefersReducedMotion = osReduced
   const [flowIdx, setFlowIdx] = useState(0)
   const [active, setActive] = useState(0)
   const flow = FLOWS[flowIdx]

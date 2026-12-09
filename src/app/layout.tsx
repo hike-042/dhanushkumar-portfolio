@@ -1,5 +1,6 @@
 import "./globals.css";
 import "./device-optimization.css";
+import "./sections.css";
 import Script from "next/script";
 import CursorGlow from "@/components/ui/cursor-glow";
 import SmoothScroll from "@/components/ui/smooth-scroll";
@@ -12,8 +13,8 @@ import CommandPalette from "@/components/ui/command-palette";
 import BackToTop from "@/components/ui/back-to-top";
 import CursorTrail from "@/components/ui/cursor-trail";
 import EasterEgg from "@/components/ui/easter-egg";
-import MotionPauseToggle from "@/components/ui/motion-pause";
 import ScrollFlag from "@/components/ui/scroll-flag";
+import Spotlight from "@/components/ui/spotlight";
 import type { Metadata, Viewport } from "next";
 import { Fraunces, DM_Sans, JetBrains_Mono } from "next/font/google";
 
@@ -110,7 +111,6 @@ export default function RootLayout({
   document.documentElement.classList.toggle('dark',dark);
   document.documentElement.style.backgroundColor=bg;
   document.documentElement.style.colorScheme=dark?'dark':'light';
-  try{if(localStorage.getItem('arco-motion')==='paused')document.documentElement.classList.add('motion-paused')}catch(e){}
   var s=document.createElement('style');
   s.textContent='body{background-color:'+bg+'}';
   document.head.appendChild(s);
@@ -141,8 +141,8 @@ export default function RootLayout({
         <BackToTop />
         <CursorTrail />
         <EasterEgg />
-        <MotionPauseToggle />
         <ScrollFlag />
+        <Spotlight />
         <MotionProvider>
           <PageIntro />
           <ScrollProgress />

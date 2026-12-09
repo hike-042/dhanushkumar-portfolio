@@ -1,7 +1,6 @@
 'use client'
 
 import { MotionConfig } from 'framer-motion'
-import { useMotionPaused } from './motion-pause'
 
 /**
  * Wraps the app in Framer Motion's MotionConfig with reducedMotion="user".
@@ -10,7 +9,7 @@ import { useMotionPaused } from './motion-pause'
  */
 export default function MotionProvider({ children }: { children: React.ReactNode }) {
   return (
-    <MotionConfig reducedMotion={useMotionPaused() ? 'always' : 'user'}>
+    <MotionConfig reducedMotion="user">
       {children}
     </MotionConfig>
   )

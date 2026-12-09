@@ -1342,13 +1342,15 @@ html:not(.dark) .flow-node.kind-human.is-done .flow-node-tag { color: #b7791f; }
 }
 
 /* ── AGENT BUILD (hero intro) ─────────────────────────────── */
-#hero [data-agent] {
-  transition: opacity .45s cubic-bezier(.22,1,.36,1), filter .45s cubic-bezier(.22,1,.36,1);
+.is-agent-building [data-agent] {
+  transition: opacity .45s cubic-bezier(.22,1,.36,1), filter .45s cubic-bezier(.22,1,.36,1), translate .45s cubic-bezier(.22,1,.36,1);
 }
-#hero.is-agent-building [data-agent]:not([data-built]) {
+.is-agent-building [data-agent]:not([data-built]) {
   opacity: 0 !important;
   filter: blur(10px);
+  translate: 0 10px;
 }
+.agent-section { position: relative; }
 .agent-layer {
   position: absolute;
   inset: 0;
@@ -1417,44 +1419,8 @@ html:not(.dark) .flow-node.kind-human.is-done .flow-node-tag { color: #b7791f; }
   font-weight: 600;
   white-space: nowrap;
 }
-.agent-status {
-  position: absolute;
-  right: clamp(20px, 5vw, 72px);
-  top: 84px;
-  z-index: 6;
-}
-.agent-status-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 7px 14px;
-  border-radius: 999px;
-  font-size: .72rem;
-  color: var(--text-2);
-  white-space: nowrap;
-}
-.agent-replay {
-  cursor: pointer;
-  font-family: inherit;
-  transition: border-color .2s cubic-bezier(.22,1,.36,1), transform .15s cubic-bezier(.22,1,.36,1);
-}
-.agent-replay:active { transform: scale(.97); }
-.agent-replay-cta { color: var(--accent); }
-@media (hover: hover) and (pointer: fine) {
-  .agent-replay:hover { border-color: rgba(var(--accent-rgb), .5); }
-}
-.agent-spinner {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  border: 1.5px solid rgba(var(--accent-rgb), .3);
-  border-top-color: var(--accent);
-  animation: agent-spin .7s linear infinite;
-}
-@keyframes agent-spin { to { transform: rotate(360deg); } }
+
 @media (max-width: 767px) {
-  .agent-status { top: 22px; right: auto; left: 16px; max-width: calc(100vw - 110px); }
-  .agent-status-long { display: none; }
   .agent-box-label { font-size: 9px; }
 }
 
@@ -1522,36 +1488,6 @@ html:not(.dark) .flow-node.kind-human.is-done .flow-node-tag { color: #b7791f; }
 .hero-portrait-quote { z-index: 2; }
 
 /* ── PAUSE MOTION + SKIP LINK (accessibility) ─────────────── */
-html.motion-paused *,
-html.motion-paused *::before,
-html.motion-paused *::after {
-  animation-play-state: paused !important;
-}
-.motion-toggle {
-  position: fixed;
-  left: 20px;
-  bottom: 20px;
-  z-index: 9990;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 14px;
-  border-radius: 999px;
-  font: inherit;
-  font-size: .74rem;
-  color: var(--text-2);
-  cursor: pointer;
-  transition: color .15s cubic-bezier(.22,1,.36,1), border-color .15s cubic-bezier(.22,1,.36,1);
-}
-.motion-toggle[aria-pressed="true"] { color: var(--accent); border-color: rgba(var(--accent-rgb), .45); }
-.motion-toggle-icon { display: inline-flex; }
-@media (hover: hover) and (pointer: fine) {
-  .motion-toggle:hover { color: var(--text); }
-}
-@media (max-width: 767px) {
-  .motion-toggle { left: 12px; bottom: 12px; padding: 8px 10px; }
-  .motion-toggle > span:last-child { display: none; }
-}
 .skip-link {
   position: fixed;
   left: 16px;
@@ -1623,11 +1559,10 @@ html.motion-paused *::after {
 
 /* phones: the floating Search + pause pills wait until the visitor scrolls */
 @media (max-width: 767px) {
-  .motion-toggle, .cmdk-trigger {
+  .cmdk-trigger {
     transition: opacity .35s ease, translate .35s cubic-bezier(.22, 1, .36, 1), visibility .35s;
   }
   /* !important: the Search pill's entrance animation writes inline opacity */
-  html:not(.has-scrolled) .motion-toggle:not(:focus-visible),
   html:not(.has-scrolled) .cmdk-trigger:not(:focus-visible) {
     opacity: 0 !important;
     translate: 0 16px;
