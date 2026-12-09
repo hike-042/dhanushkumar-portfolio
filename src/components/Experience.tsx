@@ -1,7 +1,7 @@
 'use client'
 
-import { useRef } from 'react'
-import { motion, useScroll, useSpring } from 'framer-motion'
+import { useRef, useState, useEffect } from 'react'
+import { motion, useInView, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion'
 import WordReveal from './ui/word-reveal'
 import SectionLabel from './ui/section-label'
 import AgentSection from './ui/agent-section'
@@ -118,10 +118,99 @@ const CAMPUS = [
   },
 ]
 
+/* Each role unfolds out of the timeline: the dot pops, a tick draws
+   across, then the card opens from the line outwards. */
+function Unfold({ children, delay = 0 }: { children: React.ReactNode; delay?: number }) {
+  const reduced = useReducedMotion()
+  if (reduced) return <>{children}</>
+  return (
+    <>
+      <motion.span
+        className="xp-tick"
+        aria-hidden="true"
+        initial={{ scaleX: 0 }}
+        whileInView={{ scaleX: 1 }}
+        viewport={{ once: true, margin: '0px 0px -18% 0px' }}
+        transition={{ duration: 0.35, delay: delay + 0.15, ease }}
+      />
+      <motion.div
+        initial={{ clipPath: 'inset(0% 100% 0% 0%)', x: -18, opacity: 0.4 }}
+        whileInView={{ clipPath: 'inset(-12% -12% -12% -12%)', x: 0, opacity: 1 }}
+        viewport={{ once: true, margin: '0px 0px -18% 0px' }}
+        transition={{ duration: 0.9, delay: delay + 0.35, ease: [0.76, 0, 0.24, 1] }}
+      >
+        {children}
+      </motion.div>
+    </>
+  )
+}
+
+/* The promotion, played out: the intern title is struck through and the
+   new title types in, then the intern card steps back. */
+const FROM = 'Talent Acquisition Intern'
+const TO = 'AI Automation Engineer'
+
+function usePromotion(inView: boolean) {
+  const reduced = useReducedMotion()
+  const [stage, setStage] = useState(0) // 0 idle, 1 struck, 2 typing, 3 done
+  const [typed, setTyped] = useState(0)
+  useEffect(() => {
+    if (!inView || reduced) return
+    const t1 = window.setTimeout(() => setStage(1), 700)
+    const t2 = window.setTimeout(() => setStage(2), 1400)
+    return () => {
+      window.clearTimeout(t1)
+      window.clearTimeout(t2)
+    }
+  }, [inView, reduced])
+  useEffect(() => {
+    if (stage !== 2) return
+    if (typed >= TO.length) {
+      const t = window.setTimeout(() => setStage(3), 250)
+      return () => window.clearTimeout(t)
+    }
+    const t = window.setTimeout(() => setTyped(n => n + 1), 45)
+    return () => window.clearTimeout(t)
+  }, [stage, typed])
+  if (reduced) return { stage: 3, typed: TO.length }
+  return { stage, typed }
+}
+
+function PromoTicker({ stage, typed }: { stage: number; typed: number }) {
+  return (
+    <div className={`xp-ticker font-mono is-s${stage}`} aria-label={`Promoted from ${FROM} to ${TO}`}>
+      <span className="xp-ticker-k">role:</span>
+      <span className="xp-ticker-from">{FROM}</span>
+      {stage >= 2 && (
+        <span className="xp-ticker-to">
+          {TO.slice(0, typed)}
+          {stage === 2 && <i className="xp-caret" />}
+        </span>
+      )}
+      <span className="xp-ticker-badge">▲ promoted · Jul 2026</span>
+    </div>
+  )
+}
+
 export default function Experience() {
   const railRef = useRef<HTMLDivElement>(null)
   const { scrollYProgress } = useScroll({ target: railRef, offset: ['start 0.8', 'end 0.45'] })
   const progress = useSpring(scrollYProgress, { stiffness: 60, damping: 22 })
+  const headTop = useTransform(progress, v => `${Math.max(0, Math.min(1, v)) * 100}%`)
+  const [year, setYear] = useState('May 2026')
+  useMotionValueEvent(progress, 'change', v => {
+    const rail = railRef.current
+    if (!rail) return
+    const y = v * rail.offsetHeight
+    let label = 'May 2026'
+    rail.querySelectorAll<HTMLElement>('[data-year]').forEach(el => {
+      if (el.offsetTop <= y + 30) label = el.dataset.year ?? label
+    })
+    setYear(label)
+  })
+  const ncgRef = useRef<HTMLDivElement>(null)
+  const ncgInView = useInView(ncgRef, { once: true, margin: '0px 0px -30% 0px' })
+  const promo = usePromotion(ncgInView)
 
   return (
     <AgentSection id="experience">
@@ -138,11 +227,16 @@ export default function Experience() {
         <span className="xp-rail-track" aria-hidden="true">
           <motion.span className="xp-rail-fill" style={{ scaleY: progress }} />
         </span>
+        <motion.span className="xp-rail-head font-mono" style={{ top: headTop }} aria-hidden="true">
+          <i />
+          <b>{year}</b>
+        </motion.span>
 
         {/* ── NCG promotion track ── */}
-        <article className="xp-item" data-agent="article.ncg">
+        <article className="xp-item" data-year="May 2026">
           <span className="xp-dot is-current" aria-hidden="true" />
-          <div className="xp-card xp-ncg spot">
+          <Unfold>
+          <div ref={ncgRef} className={`xp-card xp-ncg spot is-promo-${promo.stage}`}>
             <header className="xp-head">
               <Logo id="ncg" size={46} />
               <div>
@@ -155,6 +249,8 @@ export default function Experience() {
                 <i aria-hidden="true" /> Now
               </span>
             </header>
+
+            <PromoTicker stage={promo.stage} typed={promo.typed} />
 
             <div className="xp-promo">
               {NCG.roles.map((r, i) => (
@@ -183,11 +279,13 @@ export default function Experience() {
               ))}
             </div>
           </div>
+          </Unfold>
         </article>
 
         {WORK.map(w => (
-          <article key={w.role} className="xp-item" data-agent={`article.${w.logo}`}>
+          <article key={w.role} className="xp-item" data-year={w.duration.split(' – ')[0]}>
             <span className="xp-dot" aria-hidden="true" />
+            <Unfold>
             <div className="xp-card spot">
               <header className="xp-head">
                 <Logo id={w.logo} />
@@ -205,6 +303,7 @@ export default function Experience() {
                 ))}
               </ul>
             </div>
+            </Unfold>
           </article>
         ))}
       </div>
