@@ -3,12 +3,20 @@
 import { useEffect, useRef, useState } from 'react'
 
 /*
- * Intro, once per session: a particle field swirls in and assembles into
- * the name, the real lettering sharpens in with a glint, a counter runs to
- * 100, and the screen lifts away in staggered shutters.
+ * Loader, on every page load.
+ *
+ * Progress is real: the display fonts, the images on the first screen and
+ * the window load event each count towards it, and a status line says what
+ * is loading. The counter eases towards that progress (never faster than a
+ * short minimum, never stuck longer than a timeout). A particle field
+ * assembles into the name as loading advances; at 100% the real lettering
+ * sharpens in, then the screen lifts away in staggered shutters and the
+ * page's agent build starts.
  */
 
-const PLAY_MS = 2300 // particles + counter
+const MIN_MS = 1300 // never flash: the counter can't outrun this
+const MAX_MS = 8000 // never stuck: give up waiting and continue
+const HOLD_MS = 650 // show the finished title card before leaving
 const LEAVE_MS = 1000 // shutters
 const SHUTTERS = 6
 
@@ -19,8 +27,7 @@ interface P {
   sy: number
   tx: number
   ty: number
-  delay: number
-  dur: number
+  order: number
   swirl: number
   size: number
 }
@@ -30,44 +37,76 @@ const easeOutExpo = (x: number) => (x >= 1 ? 1 : 1 - Math.pow(2, -10 * x))
 export default function PageIntro() {
   const [phase, setPhase] = useState<Phase>('ssr')
   const [pct, setPct] = useState(0)
+  const [status, setStatus] = useState('starting')
   const [formed, setFormed] = useState(false)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const nameRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    let seen = false
-    try {
-      seen = !!sessionStorage.getItem('arco-intro-seen')
-    } catch {}
+    const html = document.documentElement
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const markSeen = () => {
-      try {
-        sessionStorage.setItem('arco-intro-seen', '1')
-      } catch {}
-    }
-    if (seen || reduced) {
-      if (reduced) markSeen()
+    if (reduced) {
       requestAnimationFrame(() => setPhase('done'))
       return
     }
 
+    html.classList.add('is-loading')
+    let cancelled = false
+    let raf = 0
+    const timers: number[] = []
+
+    /* ── real progress ── */
+    const firstScreenImages = Array.from(document.images).filter(img => {
+      if (img.loading === 'lazy') return false
+      const r = img.getBoundingClientRect()
+      return r.top < window.innerHeight * 1.2
+    })
+    let fontsDone = false
+    let pageDone = document.readyState === 'complete'
+    let imgsDone = firstScreenImages.filter(i => i.complete).length
+    const total = 2 + firstScreenImages.length
+    const progress = () => ((fontsDone ? 1 : 0) + (pageDone ? 1 : 0) + imgsDone) / total
+    const describe = () => {
+      if (!fontsDone) return 'loading fonts'
+      if (imgsDone < firstScreenImages.length) return `loading images ${imgsDone}/${firstScreenImages.length}`
+      if (!pageDone) return 'loading page'
+      return 'ready'
+    }
+
+    const fontsReady = document.fonts?.ready ?? Promise.resolve()
+    fontsReady.then(() => {
+      fontsDone = true
+    })
+    firstScreenImages.forEach(img => {
+      if (img.complete) return
+      const done = () => {
+        imgsDone += 1
+      }
+      img.addEventListener('load', done, { once: true })
+      img.addEventListener('error', done, { once: true })
+    })
+    const onLoad = () => {
+      pageDone = true
+    }
+    window.addEventListener('load', onLoad)
+
+    /* ── particles: sample the name once its font is in ── */
     const canvas = canvasRef.current
     const nameEl = nameRef.current
     const ctx = canvas?.getContext('2d')
-    let raf = 0
-    const timers: number[] = []
-    let cancelled = false
+    let pts: P[] = []
+    let W = 0
+    let H = 0
 
-    const run = () => {
-      if (cancelled || !canvas || !ctx || !nameEl) return
-      const W = window.innerWidth
-      const H = window.innerHeight
+    const sample = () => {
+      if (!canvas || !ctx || !nameEl) return
+      W = window.innerWidth
+      H = window.innerHeight
       const dpr = Math.min(window.devicePixelRatio || 1, 2)
       canvas.width = W * dpr
       canvas.height = H * dpr
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
 
-      // Sample the name's pixels where the real lettering sits.
       const rect = nameEl.getBoundingClientRect()
       const cs = getComputedStyle(nameEl)
       const off = document.createElement('canvas')
@@ -76,7 +115,6 @@ export default function PageIntro() {
       const o = off.getContext('2d')!
       const fs = parseFloat(cs.fontSize)
       o.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`
-      // match the CSS letter-spacing where the browser supports it
       const ls = parseFloat(cs.letterSpacing)
       if (!Number.isNaN(ls) && 'letterSpacing' in o) (o as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = `${ls}px`
       o.textAlign = 'center'
@@ -90,10 +128,10 @@ export default function PageIntro() {
       o.fillText('Dhanush.', rect.left + rect.width / 2 - (Number.isNaN(ls) ? 0 : ls / 2), baseline)
       const data = o.getImageData(0, 0, W, H).data
       const gap = Math.max(2, Math.round(fs / (W < 640 ? 18 : 28)))
-      const pts: P[] = []
       const cx = W / 2
       const cy = H / 2
       const reach = Math.hypot(W, H) * 0.6
+      pts = []
       for (let y = 0; y < H; y += gap) {
         for (let x = 0; x < W; x += gap) {
           if (data[(y * W + x) * 4 + 3] > 128) {
@@ -104,81 +142,112 @@ export default function PageIntro() {
               sy: cy + Math.sin(a) * r,
               tx: x,
               ty: y,
-              delay: Math.random() * 220 + (x / W) * 160,
-              dur: 720 + Math.random() * 260,
+              // the share of loading this particle waits for (left letters first)
+              order: Math.min(0.7, Math.random() * 0.45 + (x / W) * 0.3),
               swirl: (Math.random() - 0.5) * 2.4,
               size: Math.random() < 0.15 ? 2 : 1.4,
             })
           }
         }
       }
+    }
 
-      const start = performance.now()
-      let formedSet = false
-      const frame = (now: number) => {
-        const t = now - start
-        ctx.clearRect(0, 0, W, H)
-        let settled = 0
-        for (const p of pts) {
-          const k = Math.min(1, Math.max(0, (t - p.delay) / p.dur))
-          const e = easeOutExpo(k)
-          if (k >= 1) settled++
-          // swirl: travel round the centre while closing in
-          const dx = p.sx - p.tx
-          const dy = p.sy - p.ty
-          const ang = p.swirl * (1 - e)
-          const cos = Math.cos(ang)
-          const sin = Math.sin(ang)
-          const rx = (dx * cos - dy * sin) * (1 - e)
-          const ry = (dx * sin + dy * cos) * (1 - e)
-          const x = p.tx + rx
-          const y = p.ty + ry
-          const glow = 0.35 + 0.65 * e
-          ctx.fillStyle = e > 0.92 ? `rgba(240,239,236,${glow})` : `rgba(61,186,126,${glow})`
-          ctx.fillRect(x, y, p.size, p.size)
-        }
-        setPct(Math.min(100, Math.round((t / PLAY_MS) * 100)))
-        if (!formedSet && settled > pts.length * 0.9) {
-          formedSet = true
-          setFormed(true)
-        }
-        if (t < PLAY_MS) raf = requestAnimationFrame(frame)
-        else {
-          setPct(100)
-          setFormed(true)
-          setPhase('leave')
-          markSeen()
-          // the hero's build crew starts as the shutters lift
-          window.dispatchEvent(new Event('intro-leave'))
-          timers.push(window.setTimeout(() => setPhase('done'), LEAVE_MS))
-        }
+    const draw = (p01: number, t: number) => {
+      if (!ctx) return
+      ctx.clearRect(0, 0, W, H)
+      for (const p of pts) {
+        // each particle travels while loading moves through its window
+        const k = Math.min(1, Math.max(0, (p01 - p.order) / 0.3))
+        const e = easeOutExpo(k)
+        const dx = p.sx - p.tx
+        const dy = p.sy - p.ty
+        // a slow drift while waiting, so the field stays alive if loading stalls
+        const ang = (p.swirl + Math.sin(t / 900 + p.order * 9) * 0.15) * (1 - e)
+        const cos = Math.cos(ang)
+        const sin = Math.sin(ang)
+        const x = p.tx + (dx * cos - dy * sin) * (1 - e)
+        const y = p.ty + (dx * sin + dy * cos) * (1 - e)
+        const glow = 0.3 + 0.7 * e
+        ctx.fillStyle = e > 0.92 ? `rgba(240,239,236,${glow})` : `rgba(61,186,126,${glow})`
+        ctx.fillRect(x, y, p.size, p.size)
+      }
+    }
+
+    /* ── loop ── */
+    const start = performance.now()
+    let shown = 0
+    let finishedAt = 0
+    let lastStatus = ''
+    let last = start
+    const frame = (now: number) => {
+      if (cancelled) return
+      const t = now - start
+      const dt = Math.min(100, now - last)
+      last = now
+      const timedOut = t > MAX_MS
+      const target = timedOut ? 1 : progress()
+      // ease towards real progress (frame-rate independent), never ahead of the minimum time
+      shown += (target - shown) * (1 - Math.exp(-dt / 220))
+      if (target === 1 && 1 - shown < 0.01) shown = 1
+      const p01 = Math.min(shown, t / MIN_MS)
+      draw(p01, t)
+      setPct(Math.round(p01 * 100))
+      const s = timedOut ? 'ready' : describe()
+      if (s !== lastStatus) {
+        lastStatus = s
+        setStatus(s)
+      }
+
+      if (p01 >= 1 && !finishedAt) {
+        finishedAt = now
+        setFormed(true)
+      }
+      if (finishedAt && now - finishedAt > HOLD_MS) {
+        setPhase('leave')
+        html.classList.remove('is-loading')
+        // the page's build crew starts as the shutters lift
+        window.dispatchEvent(new Event('intro-leave'))
+        timers.push(window.setTimeout(() => setPhase('done'), LEAVE_MS))
+        return
       }
       raf = requestAnimationFrame(frame)
     }
 
     requestAnimationFrame(() => setPhase('play'))
-    // wait for the display font so the sampled letters match the real ones
-    const fontsReady = document.fonts?.ready ?? Promise.resolve()
-    Promise.race([fontsReady, new Promise(r => setTimeout(r, 600))]).then(() => requestAnimationFrame(run))
+    // sample once the display font is in (or after a short wait), then run
+    Promise.race([fontsReady, new Promise(r => setTimeout(r, 700))]).then(() => {
+      if (cancelled) return
+      sample()
+      raf = requestAnimationFrame(frame)
+    })
 
     return () => {
       cancelled = true
       cancelAnimationFrame(raf)
       timers.forEach(t => window.clearTimeout(t))
+      window.removeEventListener('load', onLoad)
+      html.classList.remove('is-loading')
     }
   }, [])
 
   if (phase === 'done') return null
 
   return (
-    <div className={`pi2 is-${phase}`} aria-hidden="true">
-      <div className="pi2-shutters">
+    <div
+      className={`pi2 is-${phase}`}
+      role="progressbar"
+      aria-label="Loading portfolio"
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={pct}
+    >
+      <div className="pi2-shutters" aria-hidden="true">
         {Array.from({ length: SHUTTERS }, (_, i) => (
           <span key={i} style={{ transitionDelay: `${i * 55}ms` }} />
         ))}
       </div>
 
-      <div className="pi2-content">
+      <div className="pi2-content" aria-hidden="true">
         <canvas ref={canvasRef} className={`pi2-canvas${formed ? ' is-formed' : ''}`} />
 
         <div className="pi2-meta font-mono">
@@ -198,7 +267,10 @@ export default function PageIntro() {
         </div>
 
         <div className="pi2-foot">
-          <span className="pi2-label font-mono">portfolio · 2026</span>
+          <span className="pi2-label font-mono">
+            <i className={status === 'ready' ? 'is-ready' : undefined} />
+            {status === 'ready' ? 'ready' : `${status}…`}
+          </span>
           <span className="pi2-line">
             <i style={{ transform: `scaleX(${pct / 100})` }} />
           </span>
