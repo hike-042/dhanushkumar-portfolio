@@ -268,14 +268,19 @@ function WritingList() {
   }
 
   return (
-    <ol ref={listRef} className="wr-list" onPointerLeave={() => setActive(null)}>
+    <ol ref={listRef} className={`wr-list${active !== null ? ' has-active' : ''}`} onPointerLeave={() => setActive(null)}>
+      <li className="wr-colhead font-mono" aria-hidden="true">
+        <span>No.</span>
+        <span>Title</span>
+        <span>Section</span>
+      </li>
       {POSTS.map((p, i) => (
         <li key={p.title} data-agent={`li.post-${i + 1}`}>
           <a
             href={BLOG}
             target="_blank"
             rel="noopener noreferrer"
-            className="wr-row"
+            className={`wr-row${active === i ? ' is-active' : ''}`}
             onPointerEnter={() => show(i)}
             onFocus={() => setLast(i)}
           >
@@ -283,11 +288,14 @@ function WritingList() {
               {String(i + 1).padStart(2, '0')}
             </span>
             <span className="wr-main">
-              <span className="wr-meta font-mono">
-                <b>{p.tag}</b> · {p.date}
+              <span className="wr-title font-fraunces" data-text={p.title}>
+                {p.title}
               </span>
-              <span className="wr-title font-fraunces">{p.title}</span>
               <span className="wr-excerpt">{p.excerpt}</span>
+            </span>
+            <span className="wr-meta font-mono">
+              <b>{p.tag}</b>
+              <span>{p.date}</span>
             </span>
             <span className="wr-arrow" aria-hidden="true">
               ↗
