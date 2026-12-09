@@ -193,11 +193,9 @@ export default function AgentBuild({ containerRef, waitForIntro = false, grid = 
       targets.forEach(el => io!.observe(el))
     }
 
-    let introSeen = true
-    try {
-      introSeen = !!sessionStorage.getItem('arco-intro-seen')
-    } catch {}
-    // With a first-visit intro, start as its shutters lift (with a fallback).
+    // the loader is on screen at hydration when it is going to play
+    const introActive = waitForIntro && !!document.querySelector('.pi2')
+    // With the loader up, start as its shutters lift (with a fallback).
     let started = false
     const begin = () => {
       if (started) return
@@ -205,8 +203,8 @@ export default function AgentBuild({ containerRef, waitForIntro = false, grid = 
       start()
     }
     const onIntro = () => later(begin, 250)
-    if (waitForIntro && !introSeen) window.addEventListener('intro-leave', onIntro)
-    const startTimer = window.setTimeout(begin, waitForIntro && !introSeen ? 4500 : waitForIntro ? 350 : 0)
+    if (introActive) window.addEventListener('intro-leave', onIntro)
+    const startTimer = window.setTimeout(begin, introActive ? 10000 : waitForIntro ? 350 : 0)
 
     return () => {
       window.clearTimeout(startTimer)

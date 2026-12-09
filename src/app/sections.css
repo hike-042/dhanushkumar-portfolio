@@ -1708,7 +1708,11 @@ html.dark .ct-icon:not(.is-anim) { filter: invert(1) opacity(.85); }
 .pi2-tag.is-on i { transform: none; }
 .pi2-meta { position: absolute; top: 28px; left: 32px; right: 32px; display: flex; justify-content: space-between; font-size: .68rem; letter-spacing: .14em; text-transform: uppercase; color: #6b6b67; animation: pi2-in .6s .1s both; }
 .pi2-foot { position: absolute; left: 32px; right: 32px; bottom: 24px; display: flex; align-items: flex-end; gap: 24px; }
-.pi2-label { font-size: .68rem; letter-spacing: .14em; text-transform: uppercase; color: #6b6b67; padding-bottom: 14px; white-space: nowrap; animation: pi2-in .6s .2s both; }
+.pi2-label { display: inline-flex; align-items: center; gap: 10px; min-width: 15em; font-size: .68rem; letter-spacing: .14em; text-transform: uppercase; color: #8a8a85; padding-bottom: 14px; white-space: nowrap; animation: pi2-in .6s .2s both; }
+.pi2-label i { width: 7px; height: 7px; border-radius: 50%; background: var(--g); box-shadow: 0 0 8px var(--g); animation: pi2-blink 1s ease-in-out infinite; }
+.pi2-label i.is-ready { animation: none; }
+@keyframes pi2-blink { 50% { opacity: .25; } }
+html.is-loading, html.is-loading body { overflow: hidden; }
 .pi2-line { flex: 1; height: 1px; margin-bottom: 20px; background: rgba(240, 239, 236, .1); overflow: hidden; }
 .pi2-line i { display: block; height: 100%; background: var(--g); transform-origin: left; box-shadow: 0 0 10px var(--g); }
 .pi2-count { font-size: clamp(3rem, 8vw, 5.5rem); line-height: .85; letter-spacing: -.04em; color: #f0efec; font-variant-numeric: tabular-nums; }
@@ -1716,7 +1720,7 @@ html.dark .ct-icon:not(.is-anim) { filter: invert(1) opacity(.85); }
 @media (max-width: 560px) {
   .pi2-meta { left: 20px; right: 20px; top: 22px; font-size: .6rem; }
   .pi2-foot { left: 20px; right: 20px; bottom: 20px; gap: 14px; }
-  .pi2-label { display: none; }
+  .pi2-label { min-width: 0; font-size: .58rem; letter-spacing: .1em; padding-bottom: 10px; }
   .pi2-tag { flex-direction: column; gap: 8px; font-size: .82rem; }
   .pi2-tag i { display: none; }
 }
