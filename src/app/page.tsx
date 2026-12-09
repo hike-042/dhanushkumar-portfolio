@@ -12,7 +12,6 @@ import Automation from '@/components/Automation'
 import Contact from '@/components/Contact'
 import Persona from '@/components/Persona'
 import Gallery from '@/components/Gallery'
-import FitCheck from '@/components/FitCheck'
 import ScrollSkew from '@/components/ui/scroll-skew'
 
 const Divider = () => (
@@ -37,8 +36,6 @@ export default function Home() {
         <Persona />
         <Divider />
         <Gallery />
-        <Divider />
-        <FitCheck />
         <Divider />
         <Contact />
       </ScrollSkew>

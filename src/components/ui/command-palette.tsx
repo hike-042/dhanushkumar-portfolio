@@ -12,7 +12,6 @@ const COMMANDS = [
   { id: 'experience', label: 'Experience', icon: 'EX', action: 'scroll', target: '#experience' },
   { id: 'projects', label: 'Projects', icon: 'PR', action: 'scroll', target: '#projects' },
   { id: 'persona', label: 'The Person', icon: 'PS', action: 'scroll', target: '#persona' },
-  { id: 'fit-check', label: 'Fit Check: run my ATS on your JD', icon: 'FC', action: 'scroll', target: '#fit-check' },
   { id: 'contact', label: 'Contact', icon: 'CT', action: 'scroll', target: '#contact' },
   { id: 'email', label: 'Copy Email', icon: 'CP', action: 'copy', target: 'official.dhanushkumar.r@gmail.com' },
   { id: 'linkedin', label: 'Open LinkedIn', icon: 'IN', action: 'link', target: 'https://www.linkedin.com/in/dhanush-kumar-97a6b5182/' },
