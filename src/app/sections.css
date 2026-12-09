@@ -1896,3 +1896,8 @@ html.at-footer .btt, html.at-footer .cmdk-trigger { opacity: 0 !important; trans
   .xp-rail-head b { display: none; }
   .xp-ticker-badge { margin-left: 0; }
 }
+
+/* ── HERO NAME: letters that shy away from the cursor ──────── */
+.rp { display: inline-block; white-space: nowrap; }
+.rp-l { display: inline-block; will-change: transform; transition: color .3s, text-shadow .3s; }
+.rp-l.is-near:not(.gradient-text) { color: var(--accent); text-shadow: 0 0 24px rgba(var(--accent-rgb), .45); }

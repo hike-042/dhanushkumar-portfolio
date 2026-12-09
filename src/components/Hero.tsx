@@ -3,7 +3,7 @@
 import { useRef, useState, useEffect } from 'react'
 import { motion, useMotionValue, useSpring, useScroll, useTransform, AnimatePresence } from 'framer-motion'
 import Image from 'next/image'
-import TextScramble from './ui/text-scramble'
+import RepelText from './ui/repel-text'
 import AnimatedCTA from './ui/animated-cta'
 import useDeviceProfile from './ui/use-device-profile'
 import AgentBuild from './ui/agent-build'
@@ -162,10 +162,10 @@ export default function Hero() {
             </span>
           </motion.div>
 
-          <motion.h1 variants={block} className="font-fraunces hero-name" data-agent="h1.hero-name" data-agent-order="2">
-            <TextScramble text="Dhanush" delay={300} duration={1000} />
+          <motion.h1 variants={block} className="font-fraunces hero-name" aria-label="Dhanush Kumar R" data-agent="h1.hero-name" data-agent-order="2">
+            <RepelText text="Dhanush" delay={300} />
             <br />
-            <TextScramble text="Kumar R" delay={600} duration={1000} className="gradient-text" style={{ fontStyle: 'italic' }} />
+            <RepelText text="Kumar R" delay={600} letterClassName="gradient-text" style={{ fontStyle: 'italic' }} />
           </motion.h1>
 
           <motion.p variants={block} className="font-fraunces" data-agent="p.alias" data-agent-order="4" style={{ fontSize: 'clamp(1rem, 2vw, 1.15rem)', fontWeight: 300, color: 'var(--text-2)', fontStyle: 'italic', marginBottom: 18 }}>
