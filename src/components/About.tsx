@@ -228,7 +228,7 @@ export default function About() {
             degree: 'MBA - Human Resources',
             school: 'PES University, Bengaluru',
             year: '2024 - 2026',
-            badge: 'Pursuing',
+            badge: 'Completed',
             icon: 'MBA',
             highlights: ['Talent Acquisition', 'OB & HR Analytics', 'Summit Head'],
           },
