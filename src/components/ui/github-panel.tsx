@@ -1,7 +1,8 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { motion, useInView, useReducedMotion } from 'framer-motion'
+import { motion, useInView } from 'framer-motion'
+import useReducedMotionSafe from './use-reduced-motion-safe'
 
 const ease: [number, number, number, number] = [0.22, 1, 0.36, 1]
 const USER = 'hike-042'
@@ -50,7 +51,7 @@ const REPOS = [
 export default function GithubPanel() {
   const ref = useRef<HTMLDivElement>(null)
   const inView = useInView(ref, { once: true, margin: '-80px' })
-  const reduced = useReducedMotion()
+  const reduced = useReducedMotionSafe()
   const [typed, setTyped] = useState(0)
 
   useEffect(() => {
