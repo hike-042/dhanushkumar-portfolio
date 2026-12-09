@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
+import { smoothScrollTo } from './smooth-scroll'
 
 const ease: [number, number, number, number] = [0.22, 1, 0.36, 1]
 
@@ -34,7 +35,7 @@ export default function CommandPalette() {
     setQuery('')
 
     if (cmd.action === 'scroll') {
-      document.querySelector(cmd.target)?.scrollIntoView({ behavior: 'smooth' })
+      smoothScrollTo(cmd.target)
     }
     if (cmd.action === 'copy') {
       navigator.clipboard.writeText(cmd.target)
