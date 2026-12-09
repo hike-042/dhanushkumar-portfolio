@@ -1,9 +1,10 @@
 'use client'
 
-import { motion } from 'framer-motion'
+import { useState } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
 import WordReveal from './ui/word-reveal'
-import TextReveal from './ui/text-reveal'
 import SectionLabel from './ui/section-label'
+import AgentSection from './ui/agent-section'
 
 const ease: [number, number, number, number] = [0.22, 1, 0.36, 1]
 
@@ -11,12 +12,12 @@ const BELIEFS = [
   {
     icon: '🤖',
     title: 'Automation is empathy at scale',
-    desc: "As an AI Automation Engineer at Netconnect Global (NCG), I bring the same tech + people instinct to the work. Every workflow I automate frees up time for the human work that actually matters: the conversation, the judgement call, the welcome on day one.",
+    desc: 'Every workflow I automate at NCG frees up time for the human work that actually matters: the conversation, the judgement call, the welcome on day one.',
   },
   {
     icon: '📖',
     title: 'Every hire is a story',
-    desc: "Recruitment isn't just filling seats - it's matching the right chapter of someone's career to the right company's journey.",
+    desc: "Recruitment isn't filling seats. It's matching the right chapter of someone's career to the right company's journey.",
   },
   {
     icon: '🔧',
@@ -26,182 +27,156 @@ const BELIEFS = [
   {
     icon: '⚖️',
     title: 'Process + empathy = great hiring',
-    desc: 'Structure without care is cold. Care without structure is chaos. The best hiring combines both in equal measure.',
+    desc: 'Structure without care is cold. Care without structure is chaos. The best hiring has both in equal measure.',
   },
   {
     icon: '❤️',
-    title: "Why HR? I genuinely don't know - and that's the point.",
-    desc: 'I never chose HR to tick a box. Something about connecting people to opportunity, about seeing someone get a role that changes their life - that just moves me. No logic. Pure pull.',
+    title: "Why HR? I don't fully know, and that's the point",
+    desc: 'I never chose HR to tick a box. Connecting people to opportunity, seeing someone land a role that changes their life: that just moves me. No logic. Pure pull.',
   },
 ]
 
 const LEARNING = [
-  'AI Agents & Automation',
-  'Workflow Tools (n8n / Zapier)',
-  'HR Analytics & Dashboards',
-  'ATS Optimization',
-  'Data-Driven Sourcing',
-  'Employer Branding Strategy',
-  'Behavioral Interviewing Frameworks',
-  'LinkedIn Recruiter',
+  { name: 'AI Agents & Automation', stage: 'building' },
+  { name: 'Workflow Tools (n8n / Zapier)', stage: 'building' },
+  { name: 'HR Analytics & Dashboards', stage: 'learning' },
+  { name: 'ATS Optimisation', stage: 'building' },
+  { name: 'Data-Driven Sourcing', stage: 'learning' },
+  { name: 'Employer Branding Strategy', stage: 'learning' },
+  { name: 'Behavioural Interviewing', stage: 'reading' },
+  { name: 'LinkedIn Recruiter', stage: 'learning' },
 ]
 
 const FUN_FACTS = [
-  { emoji: '🐍', fact: 'Can debug a Python script before writing a job description for the role.' },
-  { emoji: '🎙️', fact: 'Comfortable presenting to rooms of 5 or 500 - done both at university events.' },
-  { emoji: '🧠', fact: 'Reads about behavioral economics and how cognitive biases show up in hiring decisions.' },
-  { emoji: '🏴‍☠️', fact: 'One Piece fan. Luffy said it best - "As long as I live, there are infinite chances." That is how I treat a failed workflow run or a rejected application: just the next door.' },
-  { emoji: '⚡', fact: 'Black Clover fan. Asta\'s motto is "My magic is never giving up!" - no shortcuts, just relentless effort. Applies to debugging a stubborn automation at midnight, and to sourcing passive candidates too.' },
+  { emoji: '🐍', teaser: 'Code before copy', fact: 'Can debug a Python script before writing the job description for the role.' },
+  { emoji: '🎙️', teaser: '5 or 500', fact: 'Comfortable presenting to a room of 5 or 500. Has done both at university events.' },
+  { emoji: '🧠', teaser: 'Bias spotter', fact: 'Reads about behavioural economics and how cognitive biases show up in hiring decisions.' },
+  {
+    emoji: '🏴‍☠️',
+    teaser: 'Infinite chances',
+    fact: 'One Piece fan. Luffy: "As long as I live, there are infinite chances." That is how I treat a failed workflow run or a rejected application: just the next door.',
+  },
+  {
+    emoji: '⚡',
+    teaser: 'Never giving up',
+    fact: 'Black Clover fan. Asta: "My magic is never giving up!" No shortcuts, just effort. Applies to a stubborn automation at midnight, and to sourcing passive candidates too.',
+  },
 ]
 
-const cardContainer = {
-  hidden: {},
-  show: { transition: { staggerChildren: 0.11, delayChildren: 0.08 } },
-}
-
-const cardItem = {
-  hidden: { opacity: 0, y: 24, scale: 0.97 },
-  show: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.55, ease } },
-}
-
-const chipContainer = {
-  hidden: {},
-  show: { transition: { staggerChildren: 0.07, delayChildren: 0.1 } },
-}
-
-const chipItem = {
-  hidden: { opacity: 0, scale: 0.85 },
-  show: { opacity: 1, scale: 1, transition: { duration: 0.4, ease } },
+function FlipCard({ f, i }: { f: (typeof FUN_FACTS)[number]; i: number }) {
+  const [flipped, setFlipped] = useState(false)
+  return (
+    <button
+      type="button"
+      className={`ff-card${flipped ? ' is-flipped' : ''}${i > 2 ? ' is-wide' : ''}`}
+      onClick={() => setFlipped(v => !v)}
+      aria-pressed={flipped}
+      data-agent={`button.fact-${i + 1}`}
+    >
+      <span className="ff-inner">
+        <span className="ff-face ff-front">
+          <span className="ff-emoji" aria-hidden="true">{f.emoji}</span>
+          <span className="ff-teaser font-fraunces">{f.teaser}</span>
+          <span className="ff-hint font-mono">tap to flip ↻</span>
+        </span>
+        <span className="ff-face ff-back">
+          <span className="ff-fact">{f.fact}</span>
+        </span>
+      </span>
+    </button>
+  )
 }
 
 export default function Persona() {
-  return (
-    <section id="persona" className="site-section">
-      <SectionLabel>The Person</SectionLabel>
+  const [active, setActive] = useState(0)
+  const b = BELIEFS[active]
 
-      <h2
-        className="font-fraunces"
-        style={{ fontSize: 'clamp(1.8rem, 4vw, 2.6rem)', fontWeight: 400, lineHeight: 1.1, letterSpacing: '-.02em', marginBottom: 48 }}
-      >
-        <WordReveal text={"Beyond the resume."} delay={0.07} />
+  return (
+    <AgentSection id="persona">
+      <SectionLabel>The Person</SectionLabel>
+      <h2 className="font-fraunces section-title" data-agent="h2.title">
+        <WordReveal text={'Beyond the resume.'} />
       </h2>
 
-      <TextReveal delay={0.05}>
-        <p style={{ fontSize: '.72rem', fontWeight: 500, letterSpacing: '.14em', textTransform: 'uppercase', color: 'var(--text-3)', marginBottom: 16 }}>
-          What I Believe
-        </p>
-      </TextReveal>
+      {/* ── Beliefs: manifesto ── */}
+      <p className="ps-k font-mono" data-agent="p.label">
+        what_i_believe ({BELIEFS.length})
+      </p>
+      <div className="mf" data-agent="div.manifesto">
+        <ol className="mf-list" role="tablist" aria-label="What I believe">
+          {BELIEFS.map((x, i) => (
+            <li key={x.title}>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={i === active}
+                className={`mf-item${i === active ? ' is-active' : ''}`}
+                onClick={() => setActive(i)}
+                onMouseEnter={() => setActive(i)}
+                onFocus={() => setActive(i)}
+              >
+                <span className="mf-num font-mono">{String(i + 1).padStart(2, '0')}</span>
+                <span className="mf-title">{x.title}</span>
+                {i === active && <motion.span layoutId="mf-bar" className="mf-bar" transition={{ duration: 0.35, ease }} />}
+              </button>
+            </li>
+          ))}
+        </ol>
 
-      <motion.div
-        variants={cardContainer}
-        initial="hidden"
-        whileInView="show"
-        viewport={{ once: false, margin: '-40px' }}
-        className="beliefs-grid"
-        style={{ marginBottom: 52 }}
-      >
-        {BELIEFS.map(b => (
-          <motion.div
-            key={b.title}
-            variants={cardItem}
-            whileHover={{ y: -3, transition: { duration: 0.2 } }}
-            style={{
-              padding: '22px 22px',
-              background: 'var(--bg-card)',
-              border: '1px solid var(--line)',
-              borderRadius: 12,
-              transition: 'border-color 0.25s ease, box-shadow 0.25s ease',
-            }}
-            className="pillar-card"
-          >
-            <div style={{ fontSize: '.82rem', marginBottom: 10, fontWeight: 700 }}>{b.icon}</div>
-            <div style={{ fontSize: '.88rem', fontWeight: 500, color: 'var(--text)', marginBottom: 8, lineHeight: 1.3 }}>
-              {b.title}
-            </div>
-            <div style={{ fontSize: '.82rem', fontWeight: 300, color: 'var(--text-2)', lineHeight: 1.65 }}>
-              {b.desc}
-            </div>
-          </motion.div>
-        ))}
-      </motion.div>
-
-      <TextReveal delay={0.05}>
-        <p style={{ fontSize: '.72rem', fontWeight: 500, letterSpacing: '.14em', textTransform: 'uppercase', color: 'var(--text-3)', marginBottom: 16 }}>
-          Currently Learning
-        </p>
-      </TextReveal>
-
-      <motion.div
-        variants={chipContainer}
-        initial="hidden"
-        whileInView="show"
-        viewport={{ once: false, margin: '-30px' }}
-        style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginBottom: 52 }}
-      >
-        {LEARNING.map((item, i) => (
-          <motion.div
-            key={item}
-            variants={chipItem}
-            whileHover={{ scale: 1.05, transition: { duration: 0.15 } }}
-            style={{
-              padding: '8px 16px',
-              borderRadius: 99,
-              border: '1px solid var(--line)',
-              background: 'var(--bg-card)',
-              fontSize: '.82rem',
-              fontWeight: 400,
-              color: 'var(--text-2)',
-              display: 'flex',
-              alignItems: 'center',
-              gap: 7,
-            }}
-          >
-            <motion.span
-              animate={{ rotate: [0, 15, -10, 0] }}
-              transition={{ duration: 1.2, delay: i * 0.15, repeat: Infinity, repeatDelay: 4 }}
-              style={{ fontSize: '.75rem', fontWeight: 700 }}
+        <div className="mf-stage spot" role="tabpanel">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={active}
+              initial={{ opacity: 0, y: 14, filter: 'blur(6px)' }}
+              animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+              exit={{ opacity: 0, y: -10, filter: 'blur(6px)' }}
+              transition={{ duration: 0.35, ease }}
             >
-              *
-            </motion.span>
-            {item}
-          </motion.div>
+              <span className="mf-icon" aria-hidden="true">{b.icon}</span>
+              <h3 className="font-fraunces">{b.title}</h3>
+              <p>{b.desc}</p>
+            </motion.div>
+          </AnimatePresence>
+          <span className="mf-count font-mono" aria-hidden="true">
+            {String(active + 1).padStart(2, '0')} / {String(BELIEFS.length).padStart(2, '0')}
+          </span>
+        </div>
+
+        {/* phones: every belief, open */}
+        <ul className="mf-mobile">
+          {BELIEFS.map(x => (
+            <li key={x.title} className="spot">
+              <span aria-hidden="true">{x.icon}</span>
+              <h3>{x.title}</h3>
+              <p>{x.desc}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      {/* ── Learning queue ── */}
+      <p className="ps-k font-mono" data-agent="p.label-learning" style={{ marginTop: 64 }}>
+        learning_queue · in progress
+      </p>
+      <ul className="lq" data-agent="ul.learning">
+        {LEARNING.map((l, i) => (
+          <li key={l.name} className="lq-item" style={{ ['--d' as string]: `${i * 0.35}s` }}>
+            <span className={`lq-stage font-mono is-${l.stage}`}>{l.stage}</span>
+            <span className="lq-name">{l.name}</span>
+            <span className="lq-bar" aria-hidden="true" />
+          </li>
         ))}
-      </motion.div>
+      </ul>
 
-      <TextReveal delay={0.05}>
-        <p style={{ fontSize: '.72rem', fontWeight: 500, letterSpacing: '.14em', textTransform: 'uppercase', color: 'var(--text-3)', marginBottom: 16 }}>
-          Fun Facts
-        </p>
-      </TextReveal>
-
-      <motion.div
-        variants={cardContainer}
-        initial="hidden"
-        whileInView="show"
-        viewport={{ once: false, margin: '-30px' }}
-        style={{ display: 'flex', flexDirection: 'column', gap: 10 }}
-      >
+      {/* ── Fun facts: flip cards ── */}
+      <p className="ps-k font-mono" data-agent="p.label-facts" style={{ marginTop: 64 }}>
+        fun_facts · tap a card
+      </p>
+      <div className="ff-grid">
         {FUN_FACTS.map((f, i) => (
-          <motion.div
-            key={i}
-            variants={cardItem}
-            style={{
-              display: 'flex',
-              alignItems: 'flex-start',
-              gap: 16,
-              padding: '16px 20px',
-              background: 'var(--bg-card)',
-              border: '1px solid var(--line)',
-              borderRadius: 10,
-            }}
-          >
-            <span style={{ fontSize: '1.4rem', flexShrink: 0, lineHeight: 1.4 }}>{f.emoji}</span>
-            <p style={{ fontSize: '.88rem', fontWeight: 400, color: 'var(--text)', lineHeight: 1.65 }}>
-              {f.fact}
-            </p>
-          </motion.div>
+          <FlipCard key={f.teaser} f={f} i={i} />
         ))}
-      </motion.div>
-    </section>
+      </div>
+    </AgentSection>
   )
 }
