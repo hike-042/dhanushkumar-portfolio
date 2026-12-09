@@ -288,12 +288,6 @@ export default function Hero() {
 
       <AgentBuild containerRef={sectionRef} waitForIntro grid />
 
-      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 2.2, duration: 0.8 }} className="scroll-hint" style={{ position: 'absolute', bottom: 28, left: '50%', transform: 'translateX(-50%)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, zIndex: 1, pointerEvents: 'none' }}>
-        <span style={{ fontSize: '.6rem', color: 'var(--text-3)', letterSpacing: '.14em', textTransform: 'uppercase', fontWeight: 400 }}>
-          scroll
-        </span>
-        <motion.div animate={{ y: [0, 7, 0] }} transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }} style={{ width: 1.5, height: 32, background: 'linear-gradient(to bottom, var(--accent), transparent)', borderRadius: 2 }} />
-      </motion.div>
     </section>
   )
 }

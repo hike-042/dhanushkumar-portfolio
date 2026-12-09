@@ -17,7 +17,7 @@ function Word({ text, hot, i, n, progress }: { text: string; hot: boolean; i: nu
   const opacity = useTransform(progress, [a * 0.85, b * 0.85], [0.14, 1])
   const y = useTransform(progress, [a * 0.85, b * 0.85], [6, 0])
   return (
-    <motion.span className={`mf-w${hot ? ' is-hot' : ''}`} style={{ opacity, y }}>
+    <motion.span className={`mn-w${hot ? ' is-hot' : ''}`} style={{ opacity, y }}>
       {text}
     </motion.span>
   )
@@ -52,17 +52,17 @@ export default function Manifesto() {
   const bar = useTransform(progress, [0, 1], ['0%', '100%'])
 
   return (
-    <section ref={ref} className="mf" aria-label="What I do, in one paragraph">
-      <div className="mf-pin">
-        <span className="mf-kicker font-mono">
+    <section ref={ref} className="mn" aria-label="What I do, in one paragraph">
+      <div className="mn-pin">
+        <span className="mn-kicker font-mono">
           <i /> the short version
         </span>
-        <p className="mf-text font-fraunces" aria-label={WORDS.map(w => w.text).join(' ')}>
+        <p className="mn-text font-fraunces" aria-label={WORDS.map(w => w.text).join(' ')}>
           {WORDS.map((w, i) => (
             <Word key={i} text={w.text} hot={w.hot} i={i} n={WORDS.length} progress={progress} />
           ))}
         </p>
-        <span className="mf-bar" aria-hidden="true">
+        <span className="mn-bar" aria-hidden="true">
           <motion.i style={{ width: bar }} />
         </span>
       </div>
