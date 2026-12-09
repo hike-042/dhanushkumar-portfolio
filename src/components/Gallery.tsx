@@ -19,13 +19,17 @@ const photos = [
 
 const STORY_MS = 4200
 
-/* Stories: an Instagram-style viewer. Segmented bars, auto-advance,
-   tap the left or right half to move, hold (or hover) to pause. */
+/* Stories as a 3D cover-flow: the current story plays in the middle with
+   segmented bars and auto-advance; its neighbours sit angled in depth on
+   either side. Swipe or drag, tap a side story, use the arrow keys, or
+   hover / hold to pause. */
 function Stories() {
   const [idx, setIdx] = useState(0)
   const [paused, setPaused] = useState(false)
   const reduced = useReducedMotion()
-  const go = useCallback((d: number) => setIdx(i => (i + d + photos.length) % photos.length), [])
+  const startX = useRef<number | null>(null)
+  const n = photos.length
+  const go = useCallback((d: number) => setIdx(i => (i + d + n) % n), [n])
 
   useEffect(() => {
     if (paused || reduced) return
@@ -38,8 +42,16 @@ function Stories() {
     if (e.key === 'ArrowLeft') go(-1)
   }
 
+  // Signed distance from the current story, wrapped to the shortest way round.
+  const offset = (i: number) => {
+    let o = i - idx
+    if (o > n / 2) o -= n
+    if (o < -n / 2) o += n
+    return o
+  }
+
   return (
-    <div className="st" onKeyDown={onKey}>
+    <div className="st cf" onKeyDown={onKey}>
       <div className="st-backdrop" aria-hidden="true">
         <AnimatePresence initial={false}>
           <motion.img key={idx} src={photos[idx]} alt="" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.8 }} />
@@ -47,64 +59,108 @@ function Stories() {
       </div>
 
       <div
-        className="st-frame"
-        onMouseEnter={() => setPaused(true)}
-        onMouseLeave={() => setPaused(false)}
-        onPointerDown={e => e.pointerType !== 'mouse' && setPaused(true)}
-        onPointerUp={e => e.pointerType !== 'mouse' && setPaused(false)}
+        className="cf-stage"
+        onPointerDown={e => {
+          startX.current = e.clientX
+          if (e.pointerType !== 'mouse') setPaused(true)
+        }}
+        onPointerUp={e => {
+          if (e.pointerType !== 'mouse') setPaused(false)
+          if (startX.current === null) return
+          const dx = e.clientX - startX.current
+          startX.current = null
+          if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1)
+        }}
+        onPointerCancel={() => {
+          startX.current = null
+          setPaused(false)
+        }}
       >
-        <div className="st-bars" aria-hidden="true">
-          {photos.map((_, i) => (
-            <span key={i} className="st-bar">
-              <i
-                key={i === idx ? `on-${idx}` : 'off'}
-                className={i < idx ? 'is-done' : i === idx ? 'is-on' : undefined}
-                style={i === idx ? { animationDuration: `${STORY_MS}ms`, animationPlayState: paused || reduced ? 'paused' : 'running' } : undefined}
+        {photos.map((src, i) => {
+          const o = offset(i)
+          const a = Math.abs(o)
+          const isCur = o === 0
+          return (
+            <motion.div
+              key={src}
+              className={`cf-card${isCur ? ' is-current' : ''}`}
+              style={{ zIndex: 10 - a, pointerEvents: a > 2 ? 'none' : 'auto' }}
+              initial={false}
+              animate={{
+                x: `${o * 58}%`,
+                z: -a * 180,
+                rotateY: o === 0 ? 0 : o < 0 ? 38 : -38,
+                scale: isCur ? 1 : 0.9,
+                opacity: a > 2 ? 0 : 1,
+                filter: isCur ? 'brightness(1) saturate(1)' : `brightness(${a > 1 ? 0.35 : 0.55}) saturate(.7)`,
+              }}
+              transition={{ duration: reduced ? 0 : 0.7, ease: [0.22, 1, 0.36, 1] }}
+              onMouseEnter={isCur ? () => setPaused(true) : undefined}
+              onMouseLeave={isCur ? () => setPaused(false) : undefined}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                className="st-photo"
+                src={src}
+                alt={isCur ? `Gallery photo ${i + 1} of ${n}` : ''}
+                draggable={false}
+                loading={a > 1 ? 'lazy' : undefined}
               />
-            </span>
-          ))}
-        </div>
-        <div className="st-top font-mono">
-          <span className="st-av font-fraunces">A</span>
-          <span>arco · moments</span>
-          <span className="st-count">
-            {String(idx + 1).padStart(2, '0')} / {String(photos.length).padStart(2, '0')}
-          </span>
-        </div>
+              <span className="cf-shine" aria-hidden="true" />
 
-        <AnimatePresence initial={false} mode="popLayout">
-          <motion.img
-            key={idx}
-            className="st-photo"
-            src={photos[idx]}
-            alt={`Gallery photo ${idx + 1} of ${photos.length}`}
-            initial={{ opacity: 0, scale: 1.06 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.98 }}
-            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-            draggable={false}
-          />
-        </AnimatePresence>
-
-        <button type="button" className="st-tap is-prev" onClick={() => go(-1)} aria-label="Previous photo" />
-        <button type="button" className="st-tap is-next" onClick={() => go(1)} aria-label="Next photo" />
+              {isCur ? (
+                <>
+                  <div className="st-bars" aria-hidden="true">
+                    {photos.map((_, j) => (
+                      <span key={j} className="st-bar">
+                        <i
+                          key={j === idx ? `on-${idx}` : 'off'}
+                          className={j < idx ? 'is-done' : j === idx ? 'is-on' : undefined}
+                          style={j === idx ? { animationDuration: `${STORY_MS}ms`, animationPlayState: paused || reduced ? 'paused' : 'running' } : undefined}
+                        />
+                      </span>
+                    ))}
+                  </div>
+                  <div className="st-top font-mono">
+                    <span className="st-av font-fraunces">D</span>
+                    <span>dhanush · moments</span>
+                    <span className="st-count">
+                      {String(idx + 1).padStart(2, '0')} / {String(n).padStart(2, '0')}
+                    </span>
+                  </div>
+                  <button type="button" className="st-tap is-prev" onClick={() => go(-1)} aria-label="Previous photo" />
+                  <button type="button" className="st-tap is-next" onClick={() => go(1)} aria-label="Next photo" />
+                </>
+              ) : (
+                a <= 2 && (
+                  <button type="button" className="cf-pick" onClick={() => go(o)} aria-label={`Show photo ${i + 1}`} />
+                )
+              )}
+            </motion.div>
+          )
+        })}
       </div>
 
-      <div className="st-thumbs" role="tablist" aria-label="Choose a photo">
-        {photos.map((src, i) => (
-          <button
-            key={src}
-            type="button"
-            role="tab"
-            aria-selected={i === idx}
-            aria-label={`Photo ${i + 1}`}
-            className={`st-thumb${i === idx ? ' is-active' : ''}`}
-            onClick={() => setIdx(i)}
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={src} alt="" loading="lazy" />
-          </button>
-        ))}
+      <div className="cf-nav">
+        <button type="button" className="cf-arrow" onClick={() => go(-1)} aria-label="Previous photo">
+          ←
+        </button>
+        <div className="cf-dots" role="tablist" aria-label="Choose a photo">
+          {photos.map((_, i) => (
+            <button
+              key={i}
+              type="button"
+              role="tab"
+              aria-selected={i === idx}
+              aria-label={`Photo ${i + 1}`}
+              className={`cf-dot${i === idx ? ' is-active' : ''}`}
+              onClick={() => setIdx(i)}
+            />
+          ))}
+        </div>
+        <button type="button" className="cf-arrow" onClick={() => go(1)} aria-label="Next photo">
+          →
+        </button>
       </div>
     </div>
   )
