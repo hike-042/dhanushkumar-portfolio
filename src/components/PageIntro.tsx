@@ -17,8 +17,7 @@ import { useEffect, useRef, useState } from 'react'
 const MIN_MS = 1300 // never flash: the counter can't outrun this
 const MAX_MS = 8000 // never stuck: give up waiting and continue
 const HOLD_MS = 650 // show the finished title card before leaving
-const LEAVE_MS = 1000 // shutters
-const SHUTTERS = 6
+const LEAVE_MS = 1300 // curtain: seam draws, halves part, page settles
 
 type Phase = 'ssr' | 'play' | 'leave' | 'done'
 
@@ -204,10 +203,17 @@ export default function PageIntro() {
       }
       if (finishedAt && now - finishedAt > HOLD_MS) {
         setPhase('leave')
+        // the page behind settles from zoomed-and-dim as the curtain parts
+        html.classList.add('is-revealing')
         html.classList.remove('is-loading')
-        // the page's build crew starts as the shutters lift
+        // the page's build crew starts as the curtain opens
         window.dispatchEvent(new Event('intro-leave'))
-        timers.push(window.setTimeout(() => setPhase('done'), LEAVE_MS))
+        timers.push(
+          window.setTimeout(() => {
+            setPhase('done')
+            html.classList.remove('is-revealing')
+          }, LEAVE_MS),
+        )
         return
       }
       raf = requestAnimationFrame(frame)
@@ -227,6 +233,7 @@ export default function PageIntro() {
       timers.forEach(t => window.clearTimeout(t))
       window.removeEventListener('load', onLoad)
       html.classList.remove('is-loading')
+      html.classList.remove('is-revealing')
     }
   }, [])
 
@@ -241,10 +248,10 @@ export default function PageIntro() {
       aria-valuemax={100}
       aria-valuenow={pct}
     >
-      <div className="pi2-shutters" aria-hidden="true">
-        {Array.from({ length: SHUTTERS }, (_, i) => (
-          <span key={i} style={{ transitionDelay: `${i * 55}ms` }} />
-        ))}
+      <div className="pi2-curtain" aria-hidden="true">
+        <span className="pi2-half is-l" />
+        <span className="pi2-half is-r" />
+        <i className="pi2-seam" />
       </div>
 
       <div className="pi2-content" aria-hidden="true">
