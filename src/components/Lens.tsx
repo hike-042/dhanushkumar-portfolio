@@ -1,14 +1,16 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import Image from 'next/image'
-import { motion, useScroll, useTransform, useMotionValueEvent, useReducedMotion } from 'framer-motion'
+import { motion, AnimatePresence } from 'framer-motion'
 import SectionLabel from './ui/section-label'
 
 /* Through my lens: Dhanush's own sky photographs, ordered as one day passing,
-   from daylight through gold, red and purple to dusk. The section pins and
-   the strip slides sideways as you scroll; the background takes on the
-   colour of the photo in front of you. Colours were sampled from each photo. */
+   from daylight through gold, red and purple to dusk. A masonry wall shows
+   them all at once; hovering a photo tints the section with its colour, and
+   tapping opens it full screen to swipe through. Colours were sampled from
+   each photo. */
 type Shot = { src: string; w: number; h: number; bg: string; glow: string; alt: string }
 
 const SHOTS: Shot[] = [
@@ -30,98 +32,132 @@ const SHOTS: Shot[] = [
   { src: '/gallery/lens-20.jpg', w: 1600, h: 900,  bg: '#141826', glow: '#7a86b8', alt: 'Last light between two buildings at dusk' },
 ]
 
-// Scroll distance per pixel of sideways travel; under 1 moves the strip faster than the page.
-const SPEED = 0.5
-
 const pad = (n: number) => String(n).padStart(2, '0')
 
-export default function Lens() {
-  const reduced = useReducedMotion()
-  const wrap = useRef<HTMLElement>(null)
-  const track = useRef<HTMLDivElement>(null)
-  const [dist, setDist] = useState(0)
-  const [active, setActive] = useState(0)
+function Viewer({ i, go, close }: { i: number; go: (d: number) => void; close: () => void }) {
+  const p = SHOTS[i]
+  const startX = useRef<number | null>(null)
+  const closeBtn = useRef<HTMLButtonElement>(null)
 
-  // How far the strip has to travel: its full width minus the viewport.
   useEffect(() => {
-    const el = track.current
-    if (!el) return
-    const measure = () => {
-      // Enough end padding that the last photo can come to the middle.
-      const last = el.lastElementChild as HTMLElement | null
-      if (last) el.style.paddingRight = `${Math.max(24, (window.innerWidth - last.offsetWidth) / 2)}px`
-      setDist(Math.max(0, el.scrollWidth - window.innerWidth))
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') close()
+      if (e.key === 'ArrowRight') go(1)
+      if (e.key === 'ArrowLeft') go(-1)
     }
-    measure()
-    const ro = new ResizeObserver(measure)
-    ro.observe(el)
-    window.addEventListener('resize', measure)
-    return () => { ro.disconnect(); window.removeEventListener('resize', measure) }
-  }, [])
+    window.addEventListener('keydown', onKey)
+    window.__lenis?.stop()
+    closeBtn.current?.focus()
+    return () => { window.removeEventListener('keydown', onKey); window.__lenis?.start() }
+  }, [go, close])
 
-  const { scrollYProgress } = useScroll({ target: wrap, offset: ['start start', 'end end'] })
-  const x = useTransform(scrollYProgress, p => -p * dist)
-  const bar = useTransform(scrollYProgress, [0, 1], [0, 1])
+  return (
+    <motion.div
+      className="ln-view" role="dialog" aria-modal="true" aria-label={`Photo ${i + 1} of ${SHOTS.length}`}
+      style={{ ['--ln-bg' as string]: p.bg, ['--ln-glow' as string]: p.glow }}
+      initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}
+      onClick={close}
+      onPointerDown={e => { startX.current = e.clientX }}
+      onPointerUp={e => {
+        if (startX.current === null) return
+        const dx = e.clientX - startX.current
+        startX.current = null
+        if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1)
+      }}
+    >
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.figure
+          key={p.src} className="ln-view-img" onClick={e => e.stopPropagation()}
+          style={{ aspectRatio: `${p.w} / ${p.h}`, ['--r' as string]: p.w / p.h }}
+          initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.97 }}
+          transition={{ duration: 0.25 }}
+        >
+          <Image src={p.src} alt={p.alt} fill sizes="100vw" priority />
+        </motion.figure>
+      </AnimatePresence>
+      <div className="ln-view-bar" onClick={e => e.stopPropagation()}>
+        <button type="button" onClick={() => go(-1)} aria-label="Previous photo">&larr;</button>
+        <span><b>{pad(i + 1)}</b> / {pad(SHOTS.length)}</span>
+        <button type="button" onClick={() => go(1)} aria-label="Next photo">&rarr;</button>
+      </div>
+      <button ref={closeBtn} type="button" className="ln-view-close" onClick={close} aria-label="Close photo">&times;</button>
+    </motion.div>
+  )
+}
 
-  // The photo nearest the middle of the screen sets the colour. Worked out
-  // from the strip's offset, not from on-screen boxes, which lag a frame.
-  const pick = (shift: number) => {
-    const el = track.current
-    if (!el) return
-    const mid = window.innerWidth / 2 - shift
-    let best = 0, bestD = Infinity
-    Array.from(el.children).forEach((c, i) => {
-      const e = c as HTMLElement
-      const d = Math.abs(e.offsetLeft + e.offsetWidth / 2 - mid)
-      if (d < bestD) { bestD = d; best = i }
-    })
-    setActive(best)
-  }
-  useMotionValueEvent(x, 'change', v => { if (!reduced) pick(v) })
-  // Without the pinned strip (reduced motion) the row scrolls natively.
+export default function Lens() {
+  const [tint, setTint] = useState(0)
+  const [open, setOpen] = useState<number | null>(null)
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => setMounted(true), [])
+
+  const n = SHOTS.length
+  const go = useCallback((d: number) => setOpen(o => (o === null ? o : (o + d + n) % n)), [n])
+  const close = useCallback(() => setOpen(o => {
+    if (o !== null) document.getElementById(`ln-${o}`)?.focus()
+    return null
+  }), [])
+
+  // True masonry: each photo goes into the shortest column so far, which
+  // keeps the day's order reading left to right, top to bottom.
+  const [ncol, setNcol] = useState(3)
   useEffect(() => {
-    const el = track.current
-    if (!reduced || !el) return
-    const on = () => pick(-el.scrollLeft)
-    el.addEventListener('scroll', on, { passive: true })
-    return () => el.removeEventListener('scroll', on)
-  }, [reduced])
+    const mq = window.matchMedia('(max-width: 760px)')
+    const on = () => setNcol(mq.matches ? 2 : 3)
+    on(); mq.addEventListener('change', on)
+    return () => mq.removeEventListener('change', on)
+  }, [])
+  const cols = useMemo(() => {
+    const out: number[][] = Array.from({ length: ncol }, () => [])
+    const hgt = new Array(ncol).fill(0)
+    SHOTS.forEach((p, i) => {
+      const c = hgt.indexOf(Math.min(...hgt))
+      out[c].push(i); hgt[c] += p.h / p.w
+    })
+    return out
+  }, [ncol])
 
-  const s = SHOTS[active]
-  const pinned = !reduced
+  const t = SHOTS[tint]
 
   return (
     <section
-      id="lens"
-      ref={wrap}
-      className={`ln${pinned ? ' is-pinned' : ''}`}
-      aria-label="Through my lens: sky photographs"
-      style={{
-        ['--ln-bg' as string]: s.bg,
-        ['--ln-glow' as string]: s.glow,
-        height: pinned ? `calc(100svh + ${Math.round(dist * SPEED)}px)` : undefined,
-      }}
+      id="lens" className="ln" aria-label="Through my lens: sky photographs"
+      style={{ ['--ln-bg' as string]: t.bg, ['--ln-glow' as string]: t.glow }}
     >
-      <div className="ln-pin">
-        <div className="ln-head">
-          <SectionLabel>Through my lens</SectionLabel>
-          <h2 className="ln-title">I keep looking up.</h2>
-          <p className="ln-sub">Skies I&rsquo;ve stopped for, from daylight to dusk. All shot on my phone.</p>
-        </div>
-
-        <motion.div ref={track} className="ln-track" style={pinned ? { x } : undefined}>
-          {SHOTS.map((p, i) => (
-            <figure key={p.src} className={`ln-shot${i === active ? ' is-on' : ''}`} style={{ aspectRatio: `${p.w} / ${p.h}`, ['--r' as string]: p.w / p.h }}>
-              <Image src={p.src} alt={p.alt} fill sizes="(max-width: 760px) 80vw, 60vw" />
-            </figure>
-          ))}
-        </motion.div>
-
-        <div className="ln-hud" aria-hidden="true">
-          <span><b>{pad(active + 1)}</b> / {pad(SHOTS.length)}</span>
-          {pinned && <span className="ln-bar"><motion.i style={{ scaleX: bar }} /></span>}
-        </div>
+      <div className="ln-head">
+        <SectionLabel>Through my lens</SectionLabel>
+        <h2 className="ln-title">I keep looking up.</h2>
+        <p className="ln-sub">Skies I&rsquo;ve stopped for, from daylight to dusk. All shot on my phone.</p>
       </div>
+
+      <div className="ln-wall">
+        {cols.map((col, c) => (
+          <ul key={c} className="ln-col">
+            {col.map(i => {
+              const p = SHOTS[i]
+              return (
+                <li key={p.src}>
+                  <button
+                    id={`ln-${i}`} type="button" className="ln-tile"
+                    style={{ aspectRatio: `${p.w} / ${p.h}` }}
+                    onMouseEnter={() => setTint(i)} onFocus={() => setTint(i)}
+                    onClick={() => setOpen(i)}
+                    aria-label={`Open photo ${i + 1}: ${p.alt}`}
+                  >
+                    <Image src={p.src} alt="" fill sizes="(max-width: 760px) 50vw, 33vw" />
+                    <span className="ln-num" aria-hidden="true">{pad(i + 1)}</span>
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        ))}
+      </div>
+
+      {mounted && createPortal(
+        <AnimatePresence>{open !== null && <Viewer key="v" i={open} go={go} close={close} />}</AnimatePresence>,
+        document.body,
+      )}
     </section>
   )
 }
