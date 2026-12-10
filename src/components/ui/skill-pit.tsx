@@ -66,20 +66,28 @@ export default function SkillPit({ hostRef, wordRef, progress }: {
           Bodies.rectangle(-t / 2, H / 2 - 2000, t, H + 4000, { isStatic: true }),
           Bodies.rectangle(W + t / 2, H / 2 - 2000, t, H + 4000, { isStatic: true }),
         ]
-        const rule = word.parentElement?.querySelector<HTMLElement>('.ft-bottom')
-        const floorY = rule ? rule.getBoundingClientRect().top - hr.top : H - 40
+        // Measure against the footer's resting layout: the inner block slides
+        // in and each letter rises, so subtract those transforms out.
+        const inner = word.parentElement as HTMLElement
+        const shift = inner.getBoundingClientRect().top - hr.top - inner.offsetTop
+        const y0 = hr.top + shift
+        const rule = inner.querySelector<HTMLElement>('.ft-bottom')
+        const floorY = rule ? rule.getBoundingClientRect().top - y0 : H - 40
         statics.push(Bodies.rectangle(W / 2, floorY + t / 2, W * 2, t, { isStatic: true }))
         // Ink box of each letter from canvas text metrics, so pills rest on the real tops.
         const ctx = document.createElement('canvas').getContext('2d')
         for (const ch of word.querySelectorAll<HTMLElement>('.ft-ch')) {
-          const r = ch.getBoundingClientRect()
+          // The mask around each letter is not transformed; the letter sits at its top-left padding edge.
+          const mask = ch.parentElement as HTMLElement
+          const mr = mask.getBoundingClientRect()
           const cs = getComputedStyle(ch)
+          const r = { top: mr.top, left: mr.left + parseFloat(getComputedStyle(mask).paddingLeft), height: ch.offsetHeight, width: ch.offsetWidth }
           if (!ctx || r.width < 2) continue
           ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`
           const m = ctx.measureText(ch.textContent ?? '')
           const fA = m.fontBoundingBoxAscent ?? parseFloat(cs.fontSize) * 0.9
           const fD = m.fontBoundingBoxDescent ?? parseFloat(cs.fontSize) * 0.25
-          const baseline = r.top + (r.height - (fA + fD)) / 2 + fA - hr.top
+          const baseline = r.top + (r.height - (fA + fD)) / 2 + fA - y0
           const top = baseline - m.actualBoundingBoxAscent
           const left = r.left - hr.left - m.actualBoundingBoxLeft
           const w = m.actualBoundingBoxLeft + m.actualBoundingBoxRight
@@ -193,8 +201,18 @@ export default function SkillPit({ hostRef, wordRef, progress }: {
       const start = () => { if (!running()) { last = performance.now(); raf = requestAnimationFrame(frame) } }
       const stop = () => { cancelAnimationFrame(raf); raf = 0 }
 
+      // Letters rise and the footer slides while it is being uncovered, so only
+      // drop pills once it is (almost) fully open, and re-measure the letters
+      // as they finish settling so the floor matches the real glyphs.
+      let builtAt = -1
       const onProgress = (p: number) => {
-        if (p > 0.82 && !spawned) spawn()
+        if (p > 0.97 && !spawned) {
+          spawn()
+          builtAt = p
+        } else if (spawned && p > 0.97 && Math.abs(p - builtAt) > 0.005) {
+          buildStatics()
+          builtAt = p
+        }
         if (spawned && p > 0.2 && !document.hidden) start()
         else stop()
       }
@@ -203,6 +221,7 @@ export default function SkillPit({ hostRef, wordRef, progress }: {
       const onVis = () => onProgress(progress.get())
       document.addEventListener('visibilitychange', onVis)
       const onResize = () => { if (spawned) buildStatics() }
+      document.fonts?.ready.then(() => { if (spawned && !disposed) buildStatics() })
       window.addEventListener('resize', onResize)
 
       cleanup = () => {
