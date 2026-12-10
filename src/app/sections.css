@@ -2080,3 +2080,5 @@ html.can-unveil .hl.is-lit { background-size: 100% 40%; }
 .xp-community .xp-mini { display: flex; flex-direction: column; }
 .xp-community .xp-shots.n1 { flex: 1; }
 .xp-community .xp-shots.n1 .xp-shot { aspect-ratio: auto; height: 100%; min-height: 220px; }
+.xp-mini-org a { color: inherit; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.xp-mini-org a:hover { text-decoration-thickness: 2px; }

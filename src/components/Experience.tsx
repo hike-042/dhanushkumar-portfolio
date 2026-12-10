@@ -161,7 +161,8 @@ const COMMUNITY = [
   {
     logo: 'vol',
     role: 'Volunteer, Student Workshop',
-    org: 'Parikrma Center for Learning · organised by Fly Higher (FHI)',
+    org: 'Parikrma Center for Learning · organised by ',
+    link: { text: 'Fly Higher (FHI)', url: 'https://www.flyhigherworld.org' },
     duration: 'Volunteering',
     line: 'A day with the students at Parikrma on hands-on craft activities: cutting, building and making things together, sitting on the floor with them.',
     photos: [PH.volGroup, PH.volCraft, PH.volCircle, PH.volTeam],
@@ -395,7 +396,7 @@ export default function Experience() {
               <span className="xp-mini-when font-mono">{c.duration}</span>
             </header>
             <h3>{c.role}</h3>
-            <span className="xp-mini-org">{c.org}</span>
+            <span className="xp-mini-org">{c.org}{c.link && <a href={c.link.url} target="_blank" rel="noopener noreferrer">{c.link.text}</a>}</span>
             <p>{c.line}</p>
             <Shots photos={c.photos} label={c.role} />
           </article>
