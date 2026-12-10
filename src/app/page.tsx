@@ -15,6 +15,7 @@ import Gallery from '@/components/Gallery'
 import ScrollSkew from '@/components/ui/scroll-skew'
 import Footer from '@/components/Footer'
 import Manifesto from '@/components/Manifesto'
+import ClimbStory from '@/components/ClimbStory'
 import Unveil from '@/components/ui/unveil'
 import Tilt from '@/components/ui/tilt'
 
@@ -28,6 +29,9 @@ export default function Home() {
       <Navbar />
       <ScrollSkew>
         <Hero />
+      </ScrollSkew>
+      <ClimbStory />
+      <ScrollSkew>
         <Marquee />
         <Manifesto />
         <About />
