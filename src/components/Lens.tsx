@@ -22,15 +22,11 @@ const SHOTS: Shot[] = [
   { src: '/gallery/lens-08.jpg', w: 1600, h: 900,  bg: '#2e1c13', glow: '#c77651', alt: 'Tree silhouettes under orange streaks and a teal sky' },
   { src: '/gallery/lens-09.jpg', w: 1600, h: 900,  bg: '#301611', glow: '#ce604a', alt: 'Coral sky over a row of palms' },
   { src: '/gallery/lens-10.jpg', w: 1600, h: 900,  bg: '#311011', glow: '#cf4849', alt: 'Red sky over palms, framed by an overpass' },
-  { src: '/gallery/lens-11.jpg', w: 1600, h: 900,  bg: '#311011', glow: '#cf4849', alt: 'The same red sky a moment later' },
   { src: '/gallery/lens-12.jpg', w: 1600, h: 900,  bg: '#311110', glow: '#d14b47', alt: 'Red sky over palms with traffic lights below' },
   { src: '/gallery/lens-13.jpg', w: 1600, h: 900,  bg: '#271630', glow: '#b8679e', alt: 'Purple and orange sunset over trees and a building' },
-  { src: '/gallery/lens-14.jpg', w: 1600, h: 900,  bg: '#22132c', glow: '#a75c95', alt: 'The purple sky deepening as the light goes' },
   { src: '/gallery/lens-15.jpg', w: 1600, h: 716,  bg: '#321f0f', glow: '#d48343', alt: 'Sun setting over a wide rocky river' },
   { src: '/gallery/lens-16.jpg', w: 900,  h: 1600, bg: '#2e1f13', glow: '#c78351', alt: 'Sun setting at the end of a city street' },
-  { src: '/gallery/lens-17.jpg', w: 1600, h: 716,  bg: '#331f0f', glow: '#d58342', alt: 'The river at sunset, glowing gold' },
   { src: '/gallery/lens-18.jpg', w: 900,  h: 1600, bg: '#33240e', glow: '#de9a39', alt: 'Sun bursting through clouds above hills' },
-  { src: '/gallery/lens-19.jpg', w: 900,  h: 1600, bg: '#1c1c20', glow: '#8f8a80', alt: 'The same hills as dark clouds close in' },
   { src: '/gallery/lens-20.jpg', w: 1600, h: 900,  bg: '#141826', glow: '#7a86b8', alt: 'Last light between two buildings at dusk' },
 ]
 
