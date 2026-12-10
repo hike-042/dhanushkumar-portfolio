@@ -161,9 +161,9 @@ const COMMUNITY = [
   {
     logo: 'vol',
     role: 'Volunteer, Student Workshop',
-    org: 'Community volunteering',
+    org: 'Parikrma Center for Learning · organised by Fly High (FHI)',
     duration: 'Volunteering',
-    line: 'A day with school students on hands-on craft activities: cutting, building and making things together, sitting on the floor with them.',
+    line: 'A day with the students at Parikrma on hands-on craft activities: cutting, building and making things together, sitting on the floor with them.',
     photos: [PH.volGroup, PH.volCraft, PH.volCircle, PH.volTeam],
   },
   {
