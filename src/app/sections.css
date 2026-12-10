@@ -2074,3 +2074,9 @@ html.can-unveil .hl.is-lit { background-size: 100% 40%; }
 .xp-shot.is-pano { grid-column: 1 / -1; }
 .xp-shot.is-pano img { object-position: center; }
 .xp-shot.is-pano + .xp-shot:last-child { grid-column: 1 / -1; aspect-ratio: 16 / 9; }
+.xp-community { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 760px) { .xp-community { grid-template-columns: minmax(0, 1fr); } }
+/* let a single photo fill the card so both community cards end together */
+.xp-community .xp-mini { display: flex; flex-direction: column; }
+.xp-community .xp-shots.n1 { flex: 1; }
+.xp-community .xp-shots.n1 .xp-shot { aspect-ratio: auto; height: 100%; min-height: 220px; }

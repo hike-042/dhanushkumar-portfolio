@@ -16,6 +16,8 @@ const LOGO: Record<string, { bg: string; short: string }> = {
   nss: { bg: '#7c3d14', short: 'NSS' },
   readers: { bg: '#3d2b5e', short: 'RC' },
   mepco: { bg: '#5b2333', short: 'MS' },
+  vol: { bg: '#2f7d4f', short: 'VOL' },
+  mb: { bg: '#b4552f', short: 'MB' },
 }
 
 /* Photos from the work itself, shown right in the card: no hunting
@@ -39,6 +41,11 @@ const PH = {
   mic: { src: '/gallery/photo3.jpg', w: 1280, h: 1920 },
   stage: { src: '/gallery/photo4.jpg', w: 2048, h: 1536 },
   summitTeam: { src: '/gallery/summit-team.jpg', w: 800, h: 199 },
+  volGroup: { src: '/gallery/volunteer-group.jpg', w: 1600, h: 1200 },
+  volCraft: { src: '/gallery/volunteer-craft.jpg', w: 1200, h: 1600 },
+  volCircle: { src: '/gallery/volunteer-circle.jpg', w: 1600, h: 1200 },
+  volTeam: { src: '/gallery/volunteer-team.jpg', w: 1600, h: 1200 },
+  meetup: { src: '/gallery/movebuddy-meetup.jpg', w: 1600, h: 1200 },
   guest: { src: '/gallery/photo5.jpg', w: 1280, h: 2273 },
   formal: { src: '/gallery/photo6.jpg', w: 2048, h: 1536 },
   meet: { src: '/gallery/photo7.jpeg', w: 720, h: 1280 },
@@ -146,6 +153,26 @@ const CAMPUS = [
     org: "Reader's Club · Mepco Schlenk",
     duration: '2023 – 2024',
     line: 'Managed the club’s finances and event logistics, and organised literary activities.',
+  },
+]
+
+/* Outside work and campus: time given to people and communities. */
+const COMMUNITY = [
+  {
+    logo: 'vol',
+    role: 'Volunteer, Student Workshop',
+    org: 'Community volunteering',
+    duration: 'Volunteering',
+    line: 'A day with school students on hands-on craft activities: cutting, building and making things together, sitting on the floor with them.',
+    photos: [PH.volGroup, PH.volCraft, PH.volCircle, PH.volTeam],
+  },
+  {
+    logo: 'mb',
+    role: 'Community Meetup',
+    org: 'MoveBuddy app launch',
+    duration: 'Community',
+    line: 'Part of the community meetup that launched MoveBuddy, a new app.',
+    photos: [PH.meetup],
   },
 ]
 
@@ -346,6 +373,23 @@ export default function Experience() {
       <div className="xp-campus">
         {CAMPUS.map((c, i) => (
           <article key={c.role} className="xp-mini spot" data-agent={`article.campus-${i + 1}`}>
+            <header>
+              <Logo id={c.logo} size={32} />
+              <span className="xp-mini-when font-mono">{c.duration}</span>
+            </header>
+            <h3>{c.role}</h3>
+            <span className="xp-mini-org">{c.org}</span>
+            <p>{c.line}</p>
+            <Shots photos={c.photos} label={c.role} />
+          </article>
+        ))}
+      </div>
+
+      {/* ── Community ── */}
+      <SectionLabel style={{ marginTop: 56 }}>Community &amp; Volunteering</SectionLabel>
+      <div className="xp-campus xp-community">
+        {COMMUNITY.map((c, i) => (
+          <article key={c.role} className="xp-mini spot" data-agent={`article.community-${i + 1}`}>
             <header>
               <Logo id={c.logo} size={32} />
               <span className="xp-mini-when font-mono">{c.duration}</span>
