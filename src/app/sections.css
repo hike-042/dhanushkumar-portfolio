@@ -2054,3 +2054,16 @@ html.can-unveil .hl.is-lit { background-size: 100% 40%; }
 .cs-list p { margin: 0; color: rgba(240,239,236,.75); line-height: 1.55; }
 .cs-card.is-quiet { background: rgba(4,6,8,.78); border-color: rgba(159,208,255,.22); }
 .cs-card.is-quiet .cs-when { color: #9fd0ff; }
+
+/* ── Photos inside experience cards ───────────────────────── */
+.xp-shots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 16px; }
+.xp-shots.n1 { grid-template-columns: minmax(0, 1fr); }
+.xp-shot { margin: 0; overflow: hidden; border-radius: 10px; aspect-ratio: 4 / 3; background: var(--line); }
+.xp-shots.n1 .xp-shot { aspect-ratio: 16 / 9; }
+.xp-shot img { width: 100%; height: 100%; object-fit: cover; object-position: center 30%; display: block; transition: transform .8s var(--ease); }
+.xp-card:hover .xp-shot img, .xp-mini:hover .xp-shot img { transform: scale(1.04); }
+.xp-mini .xp-shots { margin-top: 14px; }
+@media (prefers-reduced-motion: reduce) { .xp-shot img { transition: none; } }
+/* in the wide timeline cards, photos sit as a compact row rather than a banner */
+.xp-card .xp-shots { grid-template-columns: repeat(auto-fill, minmax(120px, 260px)); }
+.xp-card .xp-shots.n1 { grid-template-columns: minmax(0, 420px); }

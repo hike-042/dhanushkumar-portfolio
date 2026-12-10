@@ -5,6 +5,7 @@ import { motion, useInView, useMotionValueEvent, useReducedMotion, useScroll, us
 import WordReveal from './ui/word-reveal'
 import SectionLabel from './ui/section-label'
 import AgentSection from './ui/agent-section'
+import Image from 'next/image'
 
 const ease: [number, number, number, number] = [0.22, 1, 0.36, 1]
 
@@ -15,6 +16,33 @@ const LOGO: Record<string, { bg: string; short: string }> = {
   nss: { bg: '#7c3d14', short: 'NSS' },
   readers: { bg: '#3d2b5e', short: 'RC' },
   mepco: { bg: '#5b2333', short: 'MS' },
+}
+
+/* Photos from the work itself, shown right in the card: no hunting
+   through a gallery to see the people and the moments behind a role. */
+function Shots({ photos, label }: { photos?: { src: string; w: number; h: number }[]; label: string }) {
+  if (!photos?.length) return null
+  return (
+    <div className={`xp-shots n${photos.length}`}>
+      {photos.map((p, i) => (
+        <figure key={p.src} className="xp-shot">
+          <Image src={p.src} alt={`${label}, photo ${i + 1}`} width={p.w} height={p.h} sizes="(max-width: 700px) 90vw, 420px" />
+        </figure>
+      ))}
+    </div>
+  )
+}
+
+/* Which photo belongs to which piece of work. */
+const PH = {
+  team: { src: '/gallery/photo8.jpg', w: 1600, h: 1200 },
+  classroom: { src: '/gallery/photo1.jpg', w: 2048, h: 1152 },
+  mic: { src: '/gallery/photo3.jpg', w: 1280, h: 1920 },
+  stage: { src: '/gallery/photo4.jpg', w: 2048, h: 1536 },
+  group: { src: '/gallery/photo2.jpg', w: 2048, h: 1536 },
+  guest: { src: '/gallery/photo5.jpg', w: 1280, h: 2273 },
+  formal: { src: '/gallery/photo6.jpg', w: 2048, h: 1536 },
+  meet: { src: '/gallery/photo7.jpeg', w: 720, h: 1280 },
 }
 
 function Logo({ id, size = 40 }: { id: string; size?: number }) {
@@ -30,6 +58,7 @@ function Logo({ id, size = 40 }: { id: string; size?: number }) {
 const NCG = {
   company: 'Netconnect Global (NCG)',
   url: 'https://netconnectglobal.com',
+  photos: [PH.team],
   roles: [
     {
       role: 'Talent Acquisition Intern',
@@ -72,6 +101,7 @@ const WORK = [
     company: 'PES University · Placement Cell',
     duration: 'Nov 2025 – Feb 2026',
     tag: 'Placements',
+    photos: [PH.formal, PH.meet],
     details: [
       'Reached out to companies for placement opportunities',
       'Coordinated communication between recruiters and students',
@@ -87,6 +117,7 @@ const CAMPUS = [
     org: 'PES University',
     duration: 'Aug 2025 – Nov 2025',
     line: 'Ran sessions on variables, loops and conditionals; mentored students and reviewed their code.',
+    photos: [PH.classroom],
   },
   {
     logo: 'pes',
@@ -94,6 +125,7 @@ const CAMPUS = [
     org: 'PES University',
     duration: 'Oct 2024 – Nov 2025',
     line: 'Researched speakers, wrote intro content and ran attendance, logistics and the day itself.',
+    photos: [PH.mic, PH.guest],
   },
   {
     logo: 'pes',
@@ -101,6 +133,7 @@ const CAMPUS = [
     org: 'PES University',
     duration: '2024 – 2025',
     line: 'HR, Climate, Operations and Marketing summits: logistics, content support and attendee management.',
+    photos: [PH.stage, PH.group],
   },
   {
     logo: 'nss',
@@ -278,6 +311,7 @@ export default function Experience() {
                 </div>
               ))}
             </div>
+            <Shots photos={NCG.photos} label={NCG.company} />
           </div>
           </Unfold>
         </article>
@@ -302,6 +336,7 @@ export default function Experience() {
                   <li key={d}>{d}</li>
                 ))}
               </ul>
+              <Shots photos={w.photos} label={w.role} />
             </div>
             </Unfold>
           </article>
@@ -320,6 +355,7 @@ export default function Experience() {
             <h3>{c.role}</h3>
             <span className="xp-mini-org">{c.org}</span>
             <p>{c.line}</p>
+            <Shots photos={c.photos} label={c.role} />
           </article>
         ))}
       </div>

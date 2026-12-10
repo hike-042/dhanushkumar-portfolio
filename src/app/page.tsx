@@ -15,7 +15,8 @@ import Gallery from '@/components/Gallery'
 import ScrollSkew from '@/components/ui/scroll-skew'
 import Footer from '@/components/Footer'
 import Manifesto from '@/components/Manifesto'
-import ClimbStory from '@/components/ClimbStory'
+// The 3D climb story is on hold until the real avatar is ready.
+// import ClimbStory from '@/components/ClimbStory'
 import Unveil from '@/components/ui/unveil'
 import Tilt from '@/components/ui/tilt'
 
@@ -29,16 +30,14 @@ export default function Home() {
       <Navbar />
       <ScrollSkew>
         <Hero />
-      </ScrollSkew>
-      <ClimbStory />
-      <ScrollSkew>
+        {/* <ClimbStory /> goes here, between the hero and the marquee */}
         <Marquee />
         <Manifesto />
+        <Experience />
+        <Divider />
         <About />
         <Divider />
         <Automation />
-        <Divider />
-        <Experience />
         <Divider />
         <Projects />
         <Divider />
