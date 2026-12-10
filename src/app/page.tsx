@@ -15,6 +15,7 @@ import Gallery from '@/components/Gallery'
 import ScrollSkew from '@/components/ui/scroll-skew'
 import Footer from '@/components/Footer'
 import Manifesto from '@/components/Manifesto'
+import Unveil from '@/components/ui/unveil'
 
 const Divider = () => (
   <div style={{ height: 1, background: 'var(--line)', margin: 0 }} />
@@ -44,6 +45,7 @@ export default function Home() {
       </ScrollSkew>
 
       <Footer />
+      <Unveil />
     </main>
   )
 }

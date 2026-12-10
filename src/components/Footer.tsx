@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { motion, useMotionValue, useScroll, useTransform, type MotionValue } from 'framer-motion'
 import { smoothScrollTo } from './ui/smooth-scroll'
 import SkillPit from './ui/skill-pit'
+import Roll from './ui/roll'
 
 const EMAIL = 'official.dhanushkumar.r@gmail.com'
 const NAME = 'Dhanush.'
@@ -82,13 +83,13 @@ export default function Footer() {
             <div>
               <span className="ft-kicker font-mono">Got a workflow eating your week?</span>
               <a className="ft-cta font-fraunces" href={`mailto:${EMAIL}?subject=${encodeURIComponent('Hi Dhanush')}`} data-magnetic data-cursor="Write">
-                Let&apos;s talk <span aria-hidden="true">→</span>
+                <Roll>Let’s talk</Roll> <span aria-hidden="true">→</span>
               </a>
             </div>
             <nav className="ft-links" aria-label="Elsewhere">
               {LINKS.map(l => (
                 <a key={l.label} className="ft-link" href={l.href} target={l.href.startsWith('mailto:') ? undefined : '_blank'} rel="noopener noreferrer">
-                  {l.label}
+                  <Roll>{l.label}</Roll>
                   <span aria-hidden="true">↗</span>
                 </a>
               ))}
@@ -109,7 +110,7 @@ export default function Footer() {
             </span>
             <span suppressHydrationWarning>Bengaluru · {time ?? '--:--:--'} IST</span>
             <button type="button" className="ft-top-btn ft-top" onClick={() => smoothScrollTo(0)} data-cursor="Top">
-              Back to top ↑
+              <Roll>Back to top</Roll> ↑
             </button>
           </div>
         </motion.div>

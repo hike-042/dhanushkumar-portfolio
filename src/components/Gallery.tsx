@@ -6,6 +6,7 @@ import AgentSection from './ui/agent-section'
 import SectionLabel from './ui/section-label'
 import WordReveal from './ui/word-reveal'
 import LiquidImage from './ui/liquid-image'
+import ImageTrail from './ui/image-trail'
 
 const photos = [
   '/gallery/photo1.jpg',
@@ -52,7 +53,7 @@ function Stories() {
   }
 
   return (
-    <div className="st cf" onKeyDown={onKey}>
+    <div className="st cf" onKeyDown={onKey} data-unveil>
       <div className="st-backdrop" aria-hidden="true">
         <AnimatePresence initial={false}>
           <motion.img key={idx} src={photos[idx]} alt="" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.8 }} />
@@ -219,10 +220,13 @@ export default function Gallery() {
 
   return (
     <AgentSection id="gallery">
-      <SectionLabel>Gallery</SectionLabel>
-      <h2 className="font-fraunces section-title" data-agent="h2.title">
-        <WordReveal text={'Moments that\nmattered.'} />
-      </h2>
+      <ImageTrail images={photos}>
+        <SectionLabel>Gallery</SectionLabel>
+        <h2 className="font-fraunces section-title" data-agent="h2.title">
+          <WordReveal text={'Moments that\nmattered.'} />
+        </h2>
+        <p className="trail-hint font-mono" aria-hidden="true">move your cursor through here</p>
+      </ImageTrail>
 
       <div className="flow-tabs" role="tablist" aria-label="Gallery view" style={{ marginBottom: 28 }} data-agent="nav.views">
         {(['stories', 'scrapbook'] as const).map(v => (

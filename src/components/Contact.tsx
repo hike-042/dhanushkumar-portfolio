@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import WordReveal from './ui/word-reveal'
 import SectionLabel from './ui/section-label'
 import AgentSection from './ui/agent-section'
+import Roll from './ui/roll'
 
 const EMAIL = 'official.dhanushkumar.r@gmail.com'
 
@@ -50,7 +51,7 @@ export default function Contact() {
     <AgentSection id="contact">
       <SectionLabel>Contact</SectionLabel>
       <h2 className="font-fraunces ct-title" data-agent="h2.title">
-        <WordReveal text={"Let's build something\nthat gives people\ntheir time back."} />
+        <WordReveal text={"Let's build something\nthat gives people\ntheir time back."} pressure />
       </h2>
 
       <div className="ct-grid">
@@ -96,7 +97,7 @@ export default function Contact() {
               <span>subject:</span> Hi Dhanush: {TOPICS[topic]}
             </div>
             <a className="ct-send" href={compose}>
-              Write the email <span aria-hidden="true">→</span>
+              <Roll>Write the email</Roll> <span aria-hidden="true">→</span>
             </a>
           </div>
         </div>
