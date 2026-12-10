@@ -213,14 +213,14 @@ export default function Experience() {
   const promo = usePromotion(ncgInView)
 
   return (
-    <AgentSection id="experience">
+    <AgentSection id="experience" word="Journey">
       <SectionLabel>Experience</SectionLabel>
       <h2 className="font-fraunces section-title" data-agent="h2.title">
         <WordReveal text={"Where I've made\nan impact."} />
       </h2>
       <p className="section-sub" data-agent="p.sub">
-        From placement outreach and recruiting to building the automation that recruiters use. Each step taught me what the next one
-        should fix.
+        From placement outreach and recruiting to building the automation that recruiters use. <mark className="hl">Each step taught me what the next one
+        should fix.</mark>
       </p>
 
       <div className="xp-rail" ref={railRef}>

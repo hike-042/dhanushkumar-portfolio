@@ -219,7 +219,7 @@ export default function Gallery() {
   const [view, setView] = useState<'stories' | 'scrapbook'>('stories')
 
   return (
-    <AgentSection id="gallery">
+    <AgentSection id="gallery" word="Moments">
       <ImageTrail images={photos}>
         <SectionLabel>Gallery</SectionLabel>
         <h2 className="font-fraunces section-title" data-agent="h2.title">

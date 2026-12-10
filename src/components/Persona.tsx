@@ -310,7 +310,7 @@ function FanDeck() {
 
 export default function Persona() {
   return (
-    <AgentSection id="persona">
+    <AgentSection id="persona" word="Person">
       <SectionLabel>The Person</SectionLabel>
       <h2 className="font-fraunces section-title" data-agent="h2.title">
         <WordReveal text={'Beyond the resume.'} />

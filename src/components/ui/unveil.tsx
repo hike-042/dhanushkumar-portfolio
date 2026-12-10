@@ -39,8 +39,24 @@ export default function Unveil() {
       },
       { threshold: 0, rootMargin: '0px 0px -15% 0px' },
     )
+    const hl = new IntersectionObserver(
+      entries => entries.forEach(e => {
+        if (!e.isIntersecting) return
+        hl.unobserve(e.target)
+        const pending = e.target.closest('[data-agent]:not([data-built])')
+        const lit = () => window.setTimeout(() => e.target.classList.add('is-lit'), 250)
+        if (pending) pending.addEventListener('agent-built', lit, { once: true })
+        else lit()
+      }),
+      { rootMargin: '0px 0px -20% 0px' },
+    )
     const watch = () => {
       queued = false
+      // Highlighter phrases: the marker swipes across once the phrase is on screen.
+      document.querySelectorAll<HTMLElement>('.hl:not([data-unveil-seen])').forEach(el => {
+        el.setAttribute('data-unveil-seen', '')
+        hl.observe(el)
+      })
       document.querySelectorAll<HTMLElement>('[data-unveil]:not([data-unveil-seen])').forEach(el => {
         el.setAttribute('data-unveil-seen', '')
         const parent = el.parentElement ?? el
@@ -59,6 +75,7 @@ export default function Unveil() {
     mo.observe(document.body, { childList: true, subtree: true })
     return () => {
       io.disconnect()
+      hl.disconnect()
       mo.disconnect()
       root.classList.remove('can-unveil')
     }

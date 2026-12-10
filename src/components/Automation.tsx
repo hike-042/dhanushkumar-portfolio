@@ -165,7 +165,7 @@ export default function Automation() {
   }
 
   return (
-    <AgentSection id="automation">
+    <AgentSection id="automation" word="Build">
       <SectionLabel>How I Build</SectionLabel>
 
       <h2 className="font-fraunces section-title" data-agent="h2.title">
@@ -173,7 +173,7 @@ export default function Automation() {
       </h2>
       <p className="section-sub" data-agent="p.sub">
         I&apos;ve done the recruiting and coordination work by hand, so I know where the hours go. At NCG I build the tools TA teams
-        use every day. Here is how three of them work, simplified: AI does the repetitive parts, and people keep the judgement calls.
+        use every day. Here is how three of them work, simplified: <mark className="hl">AI does the repetitive parts, and people keep the judgement calls.</mark>
       </p>
 
       <div
