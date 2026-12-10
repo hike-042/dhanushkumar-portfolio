@@ -2052,3 +2052,5 @@ html.can-unveil .hl.is-lit { background-size: 100% 40%; }
 .cs-list span { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: #4ade80; }
 .cs-list strong { display: block; font-family: var(--font-fraunces), serif; font-weight: 400; font-size: 24px; margin: 4px 0; }
 .cs-list p { margin: 0; color: rgba(240,239,236,.75); line-height: 1.55; }
+.cs-card.is-quiet { background: rgba(4,6,8,.78); border-color: rgba(159,208,255,.22); }
+.cs-card.is-quiet .cs-when { color: #9fd0ff; }

@@ -11,19 +11,21 @@ import type { ClimbScene } from './story/climb-scene'
 interface Chapter { from: number; to: number; when: string; title: string; line: string; alt: number }
 
 const CHAPTERS: Chapter[] = [
-  { from: 0, to: 0.13, when: '2020 – 2024', title: 'Base camp', line: 'BE in Computer Science at Mepco Schlenk. NSS, the Reader’s Club, and learning to build things.', alt: 0 },
-  { from: 0.14, to: 0.33, when: '2024', title: 'Choosing the wall', line: 'Switched lanes to an MBA in HR at PES University, Bengaluru. An engineer’s head, pointed at people problems.', alt: 28 },
-  { from: 0.34, to: 0.44, when: 'Along the way', title: 'Not every hold held', line: 'Some plans fell through. Some doors stayed shut. You slip, you hang on, you reach again.', alt: 20 },
-  { from: 0.45, to: 0.6, when: '2024 – 2025', title: 'Finding grip', line: 'Python TA, CXO Talks core team, Summit volunteer, then corporate relations at the Placement Cell.', alt: 50 },
-  { from: 0.61, to: 0.74, when: 'Feb – May 2026', title: '4Good.AI', line: 'Project management intern: workflows, coordination, and documentation that made processes clear.', alt: 73 },
-  { from: 0.75, to: 0.87, when: 'May 2026', title: 'Netconnect Global', line: 'Talent acquisition intern. Saw first-hand where recruiters lose hours to repetitive work.', alt: 92 },
-  { from: 0.88, to: 0.96, when: 'Jul 2026', title: 'The top', line: 'Promoted to AI Automation Engineer, building the tools that give recruiters those hours back.', alt: 100 },
-  { from: 0.965, to: 1.01, when: 'Now', title: 'Still climbing', line: 'There’s always a taller one in view.', alt: 100 },
+  { from: 0, to: 0.11, when: '2020 – 2024', title: 'Around the fire', line: 'BE in Computer Science at Mepco Schlenk. On the NSS executive committee I organised service drives and rallied volunteers; at the Reader’s Club I kept the books and ran the events. It started with people.', alt: 0 },
+  { from: 0.12, to: 0.27, when: '2024', title: 'Someone on belay', line: 'Started an MBA in HR at PES University, Bengaluru. Nobody climbs alone: there’s always someone holding the rope.', alt: 28 },
+  { from: 0.28, to: 0.355, when: 'Along the way', title: 'Not every hold held', line: 'Some plans fell through. Some doors stayed shut. The rope held, and I went again.', alt: 20 },
+  { from: 0.36, to: 0.445, when: 'Off stage', title: 'In the shadow', line: 'Long stretches nobody saw: learning, practising, working on myself. Not to prove anything to anyone, and not to be accepted. Just to get better.', alt: 21 },
+  { from: 0.45, to: 0.585, when: 'Aug – Nov 2025', title: 'Reaching back down', line: 'As a Python TA I ran sessions on loops and logic, mentored students and reviewed their code. You go further pulling someone up with you.', alt: 50 },
+  { from: 0.59, to: 0.65, when: '2024 – 2025', title: 'Building the camp', line: 'CXO Talks core team and the PES summits: researching speakers, talking with people, running logistics, attendance and the day itself.', alt: 50 },
+  { from: 0.655, to: 0.75, when: 'Nov 2025 – May 2026', title: 'Climbing beside people', line: 'At the Placement Cell I connected recruiters and students; at 4Good.AI I kept workflows and people coordinated.', alt: 73 },
+  { from: 0.755, to: 0.855, when: 'May 2026', title: 'Netconnect Global', line: 'Talent acquisition intern. Saw first-hand where recruiters lose hours to repetitive work.', alt: 96 },
+  { from: 0.86, to: 0.955, when: 'Jul 2026', title: 'Building the pulley', line: 'Promoted to AI Automation Engineer. Now I build the tools that lift whole TA teams up faster.', alt: 100 },
+  { from: 0.96, to: 1.01, when: 'Now', title: 'No flag, just the view', line: 'Nobody up here is proving anything. We sit together, look at the next one, and keep going.', alt: 100 },
 ]
 
 function altitudeAt(p: number) {
   // piecewise path matching the scene's climb, as % of the wall
-  const pts: [number, number][] = [[0, 0], [0.14, 0], [0.34, 28], [0.38, 20], [0.44, 20], [0.6, 50], [0.74, 73], [0.86, 96], [0.92, 100], [1, 100]]
+  const pts: [number, number][] = [[0, 0], [0.12, 0], [0.28, 28], [0.32, 20], [0.36, 21], [0.46, 21], [0.53, 50], [0.65, 50], [0.75, 73], [0.85, 96], [0.89, 100], [1, 100]]
   for (let i = 1; i < pts.length; i++) {
     const [a, va] = pts[i - 1], [b, vb] = pts[i]
     if (p <= b) return va + (vb - va) * ((p - a) / (b - a || 1))
@@ -138,7 +140,7 @@ export default function ClimbStory() {
 
         <ol className="cs-cards">
           {CHAPTERS.map((c, i) => (
-            <li key={c.title} className={`cs-card${i === active ? ' is-on' : ''}${i === 2 ? ' is-fall' : ''}`} aria-current={i === active ? 'step' : undefined}>
+            <li key={c.title} className={`cs-card${i === active ? ' is-on' : ''}${i === 2 ? ' is-fall' : ''}${i === 3 ? ' is-quiet' : ''}`} aria-current={i === active ? 'step' : undefined}>
               <span className="cs-when font-mono">{c.when}</span>
               <h3 className="cs-card-title">{c.title}</h3>
               <p className="cs-line">{c.line}</p>
@@ -150,7 +152,7 @@ export default function ClimbStory() {
           <span className="cs-meter-n">{String(alt).padStart(3, '0')}</span>
           <span className="cs-meter-u">% of the wall</span>
           <div className="cs-rail"><i style={{ transform: `scaleY(${alt / 100})` }} />
-            {CHAPTERS.slice(0, 7).map(c => <b key={c.title} style={{ bottom: `${c.alt}%` }} className={alt >= c.alt ? 'is-past' : ''} />)}
+            {CHAPTERS.slice(0, 9).map(c => <b key={c.title} style={{ bottom: `${c.alt}%` }} className={alt >= c.alt ? 'is-past' : ''} />)}
           </div>
         </div>
 
