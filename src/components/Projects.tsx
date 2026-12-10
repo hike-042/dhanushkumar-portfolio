@@ -5,6 +5,7 @@ import WordReveal from './ui/word-reveal'
 import SectionLabel from './ui/section-label'
 import AgentSection from './ui/agent-section'
 import HScroll from './ui/h-scroll'
+import Roll from './ui/roll'
 
 type Preview = 'globe' | 'risk' | 'chat' | 'comet' | 'store' | 'venue'
 
@@ -339,7 +340,7 @@ export default function Projects() {
       <div className="pj-grid">
         {PROJECTS.map(p => (
           <article key={p.id} className={`pj-card spot${p.size === 'wide' ? ' is-wide' : ''}`} data-agent={`article.${p.id}`}>
-            <div className="pj-window" aria-hidden="true">
+            <div className="pj-window" aria-hidden="true" data-unveil>
               <div className="pj-chrome">
                 <span className="flow-dots">
                   <i />
@@ -365,12 +366,12 @@ export default function Projects() {
                 <div className="pj-links">
                   {p.live && (
                     <a href={p.live} target="_blank" rel="noopener noreferrer" className="pj-link is-live">
-                      Open live site ↗
+                      <Roll>Open live site</Roll> ↗
                     </a>
                   )}
                   {p.code && (
                     <a href={p.code} target="_blank" rel="noopener noreferrer" className="pj-link">
-                      Code ↗
+                      <Roll>Code</Roll> ↗
                     </a>
                   )}
                 </div>
@@ -399,7 +400,7 @@ export default function Projects() {
         <div className="wr-head-row">
           <h3 className="font-fraunces">Dhanush on the Map</h3>
           <a href={BLOG} target="_blank" rel="noopener noreferrer" className="wr-all">
-            Read the blog ↗
+            <Roll>Read the blog</Roll> ↗
           </a>
         </div>
         <p>Personal essays on college, cinema and reinvention. Not about work, which is exactly why I write them.</p>

@@ -8,6 +8,7 @@ import AnimatedCTA from './ui/animated-cta'
 import useDeviceProfile from './ui/use-device-profile'
 import AgentBuild from './ui/agent-build'
 import AsciiPortrait from './ui/ascii-portrait'
+import Roll from './ui/roll'
 
 const ease: [number, number, number, number] = [0.22, 1, 0.36, 1]
 
@@ -201,9 +202,9 @@ export default function Hero() {
 
           <motion.div variants={block} className="hero-cta-row" data-agent="nav.cta-row" data-agent-order="9" style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginBottom: 40 }}>
             <MagneticButton href="#automation" style={{ padding: '15px 30px', background: 'var(--accent)', color: '#fff', borderRadius: 999, fontSize: '.95rem', fontWeight: 500, letterSpacing: '.02em' }}>
-              See How I Build
+              <Roll>See How I Build</Roll>
             </MagneticButton>
-            <AnimatedCTA href="#contact">Get in Touch</AnimatedCTA>
+            <AnimatedCTA href="#contact"><Roll>Get in Touch</Roll></AnimatedCTA>
           </motion.div>
 
           <motion.div variants={block} data-agent="ul.socials" data-agent-order="10" style={{ width: 'fit-content' }}>
