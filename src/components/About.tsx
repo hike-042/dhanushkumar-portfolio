@@ -5,6 +5,7 @@ import AgentSection from './ui/agent-section'
 import WordReveal from './ui/word-reveal'
 import SectionLabel from './ui/section-label'
 import ToolOrbit from './ui/tool-orbit'
+import Image from 'next/image'
 
 const ease: [number, number, number, number] = [0.22, 1, 0.36, 1]
 
@@ -73,6 +74,7 @@ const EDUCATION = [
     year: '2024 – 2026',
     highlights: ['Talent Acquisition', 'OB & HR Analytics', 'Summit Head'],
     note: 'The people half: how hiring, teams and organisations really work.',
+    photo: { src: '/gallery/photo1.jpg', w: 2048, h: 1152, alt: 'Dhanush with his MBA batch at PES University' },
   },
 ]
 
@@ -279,6 +281,13 @@ export default function About() {
                   <span key={h}>{h}</span>
                 ))}
               </div>
+              {e.photo && (
+                <div className="xp-shots n1 edu-shots">
+                  <figure className="xp-shot">
+                    <Image src={e.photo.src} alt={e.photo.alt} width={e.photo.w} height={e.photo.h} sizes="(max-width: 700px) 90vw, 480px" />
+                  </figure>
+                </div>
+              )}
             </div>
           </article>
         ))}

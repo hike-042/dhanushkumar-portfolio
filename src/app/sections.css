@@ -2067,3 +2067,5 @@ html.can-unveil .hl.is-lit { background-size: 100% 40%; }
 /* in the wide timeline cards, photos sit as a compact row rather than a banner */
 .xp-card .xp-shots { grid-template-columns: repeat(auto-fill, minmax(120px, 260px)); }
 .xp-card .xp-shots.n1 { grid-template-columns: minmax(0, 420px); }
+.edu-shots { position: relative; z-index: 1; }
+.edu-card:hover .xp-shot img { transform: scale(1.04); }
