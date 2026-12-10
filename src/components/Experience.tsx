@@ -38,7 +38,6 @@ const PH = {
   team: { src: '/gallery/photo8.jpg', w: 1600, h: 1200 },
   mic: { src: '/gallery/photo3.jpg', w: 1280, h: 1920 },
   stage: { src: '/gallery/photo4.jpg', w: 2048, h: 1536 },
-  group: { src: '/gallery/photo2.jpg', w: 2048, h: 1536 },
   guest: { src: '/gallery/photo5.jpg', w: 1280, h: 2273 },
   formal: { src: '/gallery/photo6.jpg', w: 2048, h: 1536 },
   meet: { src: '/gallery/photo7.jpeg', w: 720, h: 1280 },
@@ -131,7 +130,7 @@ const CAMPUS = [
     org: 'PES University',
     duration: '2024 – 2025',
     line: 'HR, Climate, Operations and Marketing summits: logistics, content support and attendee management.',
-    photos: [PH.stage, PH.group],
+    photos: [PH.stage],
   },
   {
     logo: 'nss',

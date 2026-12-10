@@ -6,6 +6,7 @@ import SectionLabel from './ui/section-label'
 import AgentSection from './ui/agent-section'
 import HScroll from './ui/h-scroll'
 import Roll from './ui/roll'
+import Image from 'next/image'
 
 type Preview = 'globe' | 'risk' | 'chat' | 'comet' | 'store' | 'venue'
 
@@ -20,6 +21,7 @@ interface Project {
   live?: string
   code?: string
   size?: 'wide'
+  photo?: { src: string; w: number; h: number; caption: string }
 }
 
 const PROJECTS: Project[] = [
@@ -83,6 +85,7 @@ const PROJECTS: Project[] = [
     desc: 'A digital inventory system for rural kirana stores, bridging informal commerce and modern supply-chain tools. Built at HackOps 2025.',
     tags: ['Hackathon', 'Inventory', 'Rural Commerce'],
     preview: 'store',
+    photo: { src: '/gallery/photo2.jpg', w: 2048, h: 1536, caption: 'Photo from HackOps 2025, where the Vilcart Inventory Solution was built' },
   },
 ]
 
@@ -350,8 +353,15 @@ export default function Projects() {
                 <span className="pj-url font-mono">{p.url ?? (p.code ? `github.com/hike-042/${p.code.split('/').pop()}` : 'hackops-2025 · demo')}</span>
                 {p.live && <span className="pj-live-dot" />}
               </div>
-              <PreviewArt kind={p.preview} />
+              {p.photo ? (
+                <div className="pv pv-photo">
+                  <Image src={p.photo.src} alt="" width={p.photo.w} height={p.photo.h} sizes="(max-width: 700px) 90vw, 560px" />
+                </div>
+              ) : (
+                <PreviewArt kind={p.preview} />
+              )}
             </div>
+            {p.photo && <p className="sr-only">{p.photo.caption}</p>}
 
             <div className="pj-body">
               <span className="pj-kicker font-mono">{p.kicker}</span>
