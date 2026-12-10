@@ -131,7 +131,7 @@ function Meter({ level, delay }: { level: number; delay: number }) {
 
 export default function About() {
   return (
-    <AgentSection id="about">
+    <AgentSection id="about" word="About">
       <SectionLabel>About</SectionLabel>
 
       {/* ── Intro: heading + Venn ── */}
@@ -143,7 +143,7 @@ export default function About() {
 
           <p className="about-lede" data-agent="p.lede">
             Most automation engineers have never sat in a hiring conversation. Most HR professionals can&apos;t read a system
-            design document. <strong>I sit in between</strong>, with a BE in Computer Science and an MBA in HR, and I build
+            design document. <strong><mark className="hl">I sit in between</mark></strong>, with a BE in Computer Science and an MBA in HR, and I build
             for both.
           </p>
 

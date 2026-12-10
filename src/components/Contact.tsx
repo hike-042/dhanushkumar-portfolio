@@ -48,7 +48,7 @@ export default function Contact() {
   const compose = `mailto:${EMAIL}?subject=${encodeURIComponent(`Hi Dhanush: ${TOPICS[topic]}`)}`
 
   return (
-    <AgentSection id="contact">
+    <AgentSection id="contact" word="Hello">
       <SectionLabel>Contact</SectionLabel>
       <h2 className="font-fraunces ct-title" data-agent="h2.title">
         <WordReveal text={"Let's build something\nthat gives people\ntheir time back."} pressure />

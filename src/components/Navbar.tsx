@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import ThemeToggle from '@/components/ui/theme-toggle'
+import SoundToggle from '@/components/ui/sound'
 
 const ease: [number, number, number, number] = [0.22, 1, 0.36, 1]
 
@@ -59,8 +60,9 @@ export default function Navbar() {
         </AnimatePresence>
       </div>
 
-      {/* Right: theme toggle */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8, pointerEvents: 'auto' }}>
+      {/* Right: sound + theme toggles */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12, pointerEvents: 'auto' }}>
+        <SoundToggle />
         <ThemeToggle />
       </div>
     </div>

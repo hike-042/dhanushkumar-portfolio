@@ -326,13 +326,13 @@ function WritingList() {
 
 export default function Projects() {
   return (
-    <AgentSection id="projects">
+    <AgentSection id="projects" word="Work">
       <SectionLabel>Projects</SectionLabel>
       <h2 className="font-fraunces section-title" data-agent="h2.title">
         <WordReveal text={'Work that\nleft a mark.'} />
       </h2>
       <p className="section-sub" data-agent="p.sub">
-        Things I&apos;ve built and shipped, from research to the projects I make for fun. Live ones open in a new tab, and the code is on
+        <mark className="hl">Things I&apos;ve built and shipped</mark>, from research to the projects I make for fun. Live ones open in a new tab, and the code is on
         GitHub.
       </p>
 
