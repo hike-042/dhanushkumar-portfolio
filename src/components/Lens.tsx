@@ -1,9 +1,9 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import Image from 'next/image'
-import { motion, AnimatePresence, useScroll, useTransform, useReducedMotion, type MotionValue } from 'framer-motion'
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import SectionLabel from './ui/section-label'
 import { LENS_BLUR } from './lens-blur'
 
@@ -42,12 +42,11 @@ const SHOTS: Shot[] = [
 ]
 
 const pad = (n: number) => String(n).padStart(2, '0')
-const phId = (i: number) => `ln-ph-${i}`
 const EASE = [0.22, 1, 0.36, 1] as const
 
-type ViewerProps = { i: number; origin: number; go: (d: number) => void; jump: (k: number) => void; close: () => void }
+type ViewerProps = { i: number; origin: number; flyId: string; go: (d: number) => void; jump: (k: number) => void; close: () => void }
 
-function Viewer({ i, origin, go, jump, close }: ViewerProps) {
+function Viewer({ i, origin, flyId, go, jump, close }: ViewerProps) {
   const p = SHOTS[i]
   const n = SHOTS.length
   const root = useRef<HTMLDivElement>(null)
@@ -113,7 +112,7 @@ function Viewer({ i, origin, go, jump, close }: ViewerProps) {
         <AnimatePresence mode="popLayout" initial={false}>
           <motion.figure
             key={p.src}
-            layoutId={i === origin ? phId(i) : undefined}
+            layoutId={i === origin ? flyId : undefined}
             className="ln-view-img" onClick={stop}
             style={{ aspectRatio: `${p.w} / ${p.h}`, ['--r' as string]: p.w / p.h }}
             initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.96 }}
@@ -149,95 +148,161 @@ function Viewer({ i, origin, go, jump, close }: ViewerProps) {
   )
 }
 
-/* Each column drifts at its own speed while the wall passes; on phones and
-   with reduced motion they stay still. */
-const DRIFT = [0, -70, 40]
+/* The field: an endless masonry of photos you can grab and fling in any
+   direction. Each column loops on its own, and the columns loop sideways,
+   so there is no edge. Positions are written straight to the DOM every
+   frame (no React re-render): offsets ease toward their target, and the
+   speed of travel tilts and stretches the tiles. While you hold, the field
+   draws back slightly. Scrolling the page drifts it too. */
+type Tile = { key: string; i: number; col: number; y: number; h: number; dup: boolean }
+type Field = { tiles: Tile[]; colW: number; gap: number; ncol: number; colH: number[]; width: number }
 
-function Column({ col, c, y, open, origin, setTint, setOpen, reduced }: {
-  col: number[]; c: number; y: MotionValue<number> | undefined; open: number | null; origin: number
-  setTint: (i: number) => void; setOpen: (i: number) => void; reduced: boolean
-}) {
-  return (
-    <motion.ul className="ln-col" style={y ? { y } : undefined}>
-      {col.map((i, row) => {
-        const p = SHOTS[i]
-        const lifted = open !== null && origin === i
-        return (
-          <motion.li key={p.src}
-            initial={reduced ? false : { opacity: 0, y: 48 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '0px 0px -8% 0px' }}
-            transition={{ duration: 0.8, ease: EASE, delay: (c * 0.08 + row * 0.04) % 0.4 }}
-          >
-            <button
-              id={`ln-${i}`} type="button" className="ln-tile"
-              style={{ aspectRatio: `${p.w} / ${p.h}`, ['--ln-tile' as string]: p.bg }}
-              onMouseEnter={() => setTint(i)} onFocus={() => setTint(i)}
-              onClick={() => setOpen(i)}
-              aria-label={`Open photo ${i + 1}: ${p.alt}`}
-            >
-              {!lifted && (
-                <motion.div layoutId={phId(i)} className="ln-tile-img" transition={{ duration: 0.55, ease: EASE }}>
-                  <Image src={p.src} alt="" fill sizes="(max-width: 760px) 50vw, 33vw" placeholder="blur" blurDataURL={LENS_BLUR[p.src]} />
-                </motion.div>
-              )}
-              <span className="ln-num" aria-hidden="true">{pad(i + 1)}</span>
-            </button>
-          </motion.li>
-        )
-      })}
-    </motion.ul>
-  )
+function buildField(vw: number, vh: number): Field {
+  const phone = vw < 760
+  const colW = phone ? Math.round(vw * 0.44) : Math.round(Math.min(320, Math.max(220, vw * 0.2)))
+  const gap = phone ? 10 : 18
+  // Enough columns that the sideways loop is never visible.
+  const ncol = Math.max(6, Math.ceil((vw + colW * 2) / (colW + gap)) + 1)
+  const tiles: Tile[] = []
+  const colH: number[] = []
+  const seen = new Set<number>()
+  for (let c = 0; c < ncol; c++) {
+    let y = 0, k = (c * 5) % SHOTS.length
+    // Fill each column until it is taller than two screens, so its loop is hidden too.
+    while (y < Math.max(vh * 2, 1600)) {
+      const p = SHOTS[k]
+      const h = Math.round(colW * p.h / p.w)
+      tiles.push({ key: `${c}-${y}`, i: k, col: c, y, h, dup: seen.has(k) })
+      seen.add(k)
+      y += h + gap
+      k = (k + 3) % SHOTS.length
+    }
+    colH.push(y)
+  }
+  return { tiles, colW, gap, ncol, colH, width: ncol * (colW + gap) }
 }
+
+const mod = (a: number, b: number) => ((a % b) + b) % b
 
 export default function Lens() {
   const reduced = !!useReducedMotion()
-  const wrap = useRef<HTMLElement>(null)
+  const stage = useRef<HTMLDivElement>(null)
+  const cursor = useRef<HTMLDivElement>(null)
+  const tileEls = useRef<(HTMLButtonElement | null)[]>([])
+  const [field, setField] = useState<Field | null>(null)
   const [tint, setTint] = useState(0)
   const [open, setOpen] = useState<number | null>(null)
   const [origin, setOrigin] = useState(0)
+  const [flyId, setFlyId] = useState('')
   const [mounted, setMounted] = useState(false)
-  useEffect(() => setMounted(true), [])
+  const [label, setLabel] = useState<'Drag' | 'View'>('Drag')
+
+  // Motion state, kept out of React.
+  const m = useRef({ x: 0, y: 0, tx: 0, ty: 0, vx: 0, vy: 0, zoom: 1, tzoom: 1, drag: false, sx: 0, sy: 0, px: 0, py: 0, moved: 0, last: 0, cx: -100, cy: -100, scroll: 0, paused: false, inside: false })
+
+  useEffect(() => {
+    setMounted(true)
+    const make = () => { const r = stage.current?.getBoundingClientRect(); setField(buildField(window.innerWidth, r?.height || window.innerHeight)) }
+    make()
+    let t = 0
+    const onResize = () => { window.clearTimeout(t); t = window.setTimeout(make, 150) }
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
+  }, [])
+
+  // The frame loop.
+  useEffect(() => {
+    if (!field) return
+    const s = m.current
+    let raf = 0
+    const tick = () => {
+      raf = requestAnimationFrame(tick)
+      if (s.paused) return
+      const el = stage.current
+      if (!el) return
+      // Page scroll drifts the field upward a little faster than the page.
+      const r = el.getBoundingClientRect()
+      const scrollY = -r.top * 0.35
+      if (!s.drag && !reduced) { s.tx += s.vx; s.ty += s.vy; s.vx *= 0.94; s.vy *= 0.94; s.tx -= 0.25 }
+      const k = reduced ? 1 : 0.1
+      const px = s.x, py = s.y
+      s.x += (s.tx - s.x) * k
+      s.y += (s.ty + scrollY - s.y) * k
+      s.zoom += (s.tzoom - s.zoom) * 0.12
+      const dx = s.x - px, dy = s.y - py
+      const skew = reduced ? 0 : Math.max(-8, Math.min(8, dx * 0.25))
+      const stretch = reduced ? 1 : 1 + Math.min(0.08, Math.abs(dy) * 0.003)
+      const W = el.clientWidth, H = el.clientHeight
+      const { tiles, colW, gap, colH, width } = field
+      for (let n = 0; n < tiles.length; n++) {
+        const t = tiles[n], b = tileEls.current[n]
+        if (!b) continue
+        const x = mod(t.col * (colW + gap) + s.x + colW, width) - colW
+        const y = mod(t.y + s.y + t.h, colH[t.col]) - t.h - (colH[t.col] - H) / 2
+        // Pull toward the centre while held, for the drawn-back look.
+        const z = s.zoom
+        const fx = W / 2 + (x + colW / 2 - W / 2) * z - colW / 2
+        const fy = H / 2 + (y + t.h / 2 - H / 2) * z - t.h / 2
+        b.style.transform = `translate3d(${fx.toFixed(1)}px, ${fy.toFixed(1)}px, 0) scale(${z.toFixed(3)}) skewX(${skew.toFixed(2)}deg) scaleY(${stretch.toFixed(3)})`
+      }
+      if (cursor.current) cursor.current.style.transform = `translate3d(${s.cx}px, ${s.cy}px, 0)`
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [field, reduced])
+
+  // Pointer: drag to pan with momentum; a press that barely moves is a click.
+  const onDown = (e: React.PointerEvent) => {
+    const s = m.current
+    s.drag = true; s.moved = 0; s.sx = s.px = e.clientX; s.sy = s.py = e.clientY; s.vx = s.vy = 0; s.last = performance.now()
+    if (!reduced) s.tzoom = 0.92
+  }
+  const onMove = (e: React.PointerEvent) => {
+    const s = m.current
+    const r = stage.current?.getBoundingClientRect()
+    if (r) { s.cx = e.clientX - r.left; s.cy = e.clientY - r.top }
+    if (!s.drag) return
+    const dx = e.clientX - s.px, dy = e.clientY - s.py
+    s.tx += dx * 1.2; s.ty += e.pointerType === 'touch' ? 0 : dy * 1.2
+    const now = performance.now(), dt = Math.max(1, now - s.last)
+    s.vx = dx / dt * 16; s.vy = e.pointerType === 'touch' ? 0 : dy / dt * 16
+    s.px = e.clientX; s.py = e.clientY; s.last = now
+    s.moved = Math.max(s.moved, Math.hypot(e.clientX - s.sx, e.clientY - s.sy))
+  }
+  const onUp = () => { const s = m.current; s.drag = false; s.tzoom = 1 }
+
+  const show = useCallback((tileIndex: number) => {
+    if (!field || m.current.moved > 6) return
+    const t = field.tiles[tileIndex]
+    m.current.paused = true
+    setOrigin(t.i); setFlyId(`ln-fly-${t.key}`); setOpen(t.i)
+  }, [field])
 
   const n = SHOTS.length
-  const show = useCallback((i: number) => { setOrigin(i); setOpen(i) }, [])
   const go = useCallback((d: number) => setOpen(o => (o === null ? o : (o + d + n) % n)), [n])
   const jump = useCallback((k: number) => setOpen(k), [])
   const close = useCallback(() => setOpen(o => {
-    if (o !== null) document.getElementById(`ln-${o}`)?.focus({ preventScroll: true })
+    if (o !== null) document.querySelector<HTMLElement>(`[data-photo="${o}"]:not([tabindex="-1"])`)?.focus({ preventScroll: true })
+    window.setTimeout(() => { m.current.paused = false }, 650)
     return null
   }), [])
 
-  // True masonry: each photo goes into the shortest column so far, which
-  // keeps the day's order reading left to right, top to bottom.
-  const [ncol, setNcol] = useState(3)
-  useEffect(() => {
-    const mq = window.matchMedia('(max-width: 760px)')
-    const on = () => setNcol(mq.matches ? 2 : 3)
-    on(); mq.addEventListener('change', on)
-    return () => mq.removeEventListener('change', on)
-  }, [])
-  const cols = useMemo(() => {
-    const out: number[][] = Array.from({ length: ncol }, () => [])
-    const hgt = new Array(ncol).fill(0)
-    SHOTS.forEach((p, i) => {
-      const c = hgt.indexOf(Math.min(...hgt))
-      out[c].push(i); hgt[c] += p.h / p.w
-    })
-    return out
-  }, [ncol])
-
-  const { scrollYProgress } = useScroll({ target: wrap, offset: ['start end', 'end start'] })
-  const y0 = useTransform(scrollYProgress, [0, 1], [-DRIFT[0], DRIFT[0]])
-  const y1 = useTransform(scrollYProgress, [0, 1], [-DRIFT[1], DRIFT[1]])
-  const y2 = useTransform(scrollYProgress, [0, 1], [-DRIFT[2], DRIFT[2]])
-  const drift = reduced || ncol < 3 ? [] : [y0, y1, y2]
+  // Keyboard: bring a focused tile to the middle of the field.
+  const onFocusTile = (tileIndex: number) => {
+    if (!field || !stage.current) return
+    const t = field.tiles[tileIndex], s = m.current
+    const W = stage.current.clientWidth, H = stage.current.clientHeight
+    const x = mod(t.col * (field.colW + field.gap) + s.x + field.colW, field.width) - field.colW
+    const y = mod(t.y + s.y + t.h, field.colH[t.col]) - t.h - (field.colH[t.col] - H) / 2
+    s.tx += W / 2 - (x + field.colW / 2); s.ty += H / 2 - (y + t.h / 2)
+    setTint(t.i)
+  }
 
   const t = SHOTS[tint]
 
   return (
     <section
-      id="lens" ref={wrap} className="ln" aria-label="Through my lens: sky photographs"
+      id="lens" className="ln ln-field" aria-label="Through my lens: sky photographs"
       style={{ ['--ln-bg' as string]: t.bg, ['--ln-glow' as string]: t.glow }}
     >
       <div className="ln-head">
@@ -246,15 +311,42 @@ export default function Lens() {
         <p className="ln-sub">Skies I&rsquo;ve stopped for, from daylight to dusk. All shot on my phone.</p>
       </div>
 
-      <div className="ln-wall">
-        {cols.map((col, c) => (
-          <Column key={c} col={col} c={c} y={drift[c]} open={open} origin={origin}
-            setTint={setTint} setOpen={show} reduced={reduced} />
-        ))}
+      <div
+        ref={stage} className="ln-stage-field"
+        onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}
+        onPointerEnter={e => { if (e.pointerType !== 'mouse') return; m.current.inside = true; stage.current?.classList.add('is-in'); document.documentElement.classList.add('ln-cursor-on') }}
+        onPointerLeave={() => { onUp(); m.current.inside = false; stage.current?.classList.remove('is-in'); document.documentElement.classList.remove('ln-cursor-on') }}
+      >
+        {field?.tiles.map((tl, k) => {
+          const p = SHOTS[tl.i]
+          const lifted = open !== null && flyId === `ln-fly-${tl.key}`
+          return (
+            <button
+              key={tl.key} ref={el => { tileEls.current[k] = el }}
+              type="button" className="ln-cell" data-photo={tl.i}
+              style={{ width: field.colW, height: tl.h, ['--ln-tile' as string]: p.bg }}
+              tabIndex={tl.dup ? -1 : 0} aria-hidden={tl.dup || undefined}
+              aria-label={tl.dup ? undefined : `Open photo ${tl.i + 1}: ${p.alt}`}
+              onClick={() => show(k)}
+              onFocus={() => onFocusTile(k)}
+              onMouseEnter={() => { setTint(tl.i); setLabel('View') }}
+              onMouseLeave={() => setLabel('Drag')}
+              draggable={false}
+            >
+              {!lifted && (
+                <motion.div layoutId={`ln-fly-${tl.key}`} className="ln-tile-img" transition={{ duration: 0.55, ease: EASE }}>
+                  <Image src={p.src} alt="" fill sizes={`${field.colW}px`} placeholder="blur" blurDataURL={LENS_BLUR[p.src]} draggable={false} />
+                </motion.div>
+              )}
+            </button>
+          )
+        })}
+        <div ref={cursor} className="ln-cursor" aria-hidden="true"><span>{label}</span></div>
+        <p className="ln-hint" aria-hidden="true">Drag to explore &middot; tap a sky to open it</p>
       </div>
 
       {mounted && createPortal(
-        <AnimatePresence>{open !== null && <Viewer key="v" i={open} origin={origin} go={go} jump={jump} close={close} />}</AnimatePresence>,
+        <AnimatePresence>{open !== null && <Viewer key="v" i={open} origin={origin} flyId={flyId} go={go} jump={jump} close={close} />}</AnimatePresence>,
         document.body,
       )}
     </section>
