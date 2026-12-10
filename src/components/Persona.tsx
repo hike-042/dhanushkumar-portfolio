@@ -1,8 +1,9 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { motion, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll, useTransform, type MotionValue } from 'framer-motion'
+import { motion, useMotionValue, useMotionValueEvent, useReducedMotion, useTransform, type MotionValue } from 'framer-motion'
 import { smoothScrollTo } from './ui/smooth-scroll'
+import { usePin } from './ui/use-pin'
 import WordReveal from './ui/word-reveal'
 import SectionLabel from './ui/section-label'
 import AgentSection from './ui/agent-section'
@@ -104,44 +105,26 @@ function BeliefCard({ b, i, n, pos }: { b: (typeof BELIEFS)[number]; i: number; 
 
 function BeliefStack() {
   const ref = useRef<HTMLDivElement>(null)
+  const pinRef = useRef<HTMLDivElement>(null)
   const reduced = useReducedMotion()
   const n = BELIEFS.length
-  const { scrollY } = useScroll()
   const pos = useMotionValue(0)
   const [cur, setCur] = useState(0)
+  // Each card turn takes about a quarter screen of scrolling, capped on tall screens.
+  const { progress, scrollFor } = usePin(ref, pinRef, { perVh: (n - 1) * 0.28, max: (n - 1) * 240, enabled: !reduced })
 
-  useEffect(() => {
-    const measure = () => {
-      const el = ref.current
-      if (!el) return
-      const r = el.getBoundingClientRect()
-      const span = Math.max(1, r.height - window.innerHeight)
-      const p = Math.max(0, Math.min(1, -r.top / span))
-      // Hold each card for a beat: ease the position toward whole numbers.
-      const raw = p * (n - 1)
-      const k = Math.floor(raw)
-      const f = raw - k
-      const eased = f < 0.25 ? 0 : f > 0.85 ? 1 : (f - 0.25) / 0.6
-      pos.set(Math.min(n - 1, k + eased))
-    }
-    measure()
-    const unsub = scrollY.on('change', measure)
-    window.addEventListener('resize', measure)
-    return () => {
-      unsub()
-      window.removeEventListener('resize', measure)
-    }
-  }, [scrollY, pos, n])
+  useMotionValueEvent(progress, 'change', p => {
+    // Hold each card for a beat: ease the position toward whole numbers.
+    const raw = p * (n - 1)
+    const k = Math.floor(raw)
+    const f = raw - k
+    const eased = f < 0.25 ? 0 : f > 0.85 ? 1 : (f - 0.25) / 0.6
+    pos.set(Math.min(n - 1, k + eased))
+  })
 
   useMotionValueEvent(pos, 'change', v => setCur(Math.min(n - 1, Math.round(v))))
 
-  const goTo = (k: number) => {
-    const el = ref.current
-    if (!el) return
-    const top = el.getBoundingClientRect().top + window.scrollY
-    const span = el.offsetHeight - window.innerHeight
-    smoothScrollTo(top + (Math.max(0, Math.min(n - 1, k)) / (n - 1)) * span)
-  }
+  const goTo = (k: number) => smoothScrollTo(scrollFor(Math.max(0, Math.min(n - 1, k)) / (n - 1)))
 
   if (reduced) {
     return (
@@ -158,8 +141,8 @@ function BeliefStack() {
   }
 
   return (
-    <div ref={ref} className="bs" style={{ height: `calc(100vh + ${n - 1} * 28vh)` }}>
-      <div className="bs-pin">
+    <div ref={ref} className="bs">
+      <div ref={pinRef} className="bs-pin">
         <div className="bs-head font-mono" style={{ position: 'relative', zIndex: 20 }}>
           <span>
             what_i_believe <b>{String(cur + 1).padStart(2, '0')}</b> / {String(n).padStart(2, '0')}
