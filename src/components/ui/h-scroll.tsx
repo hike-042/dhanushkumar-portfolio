@@ -15,7 +15,7 @@ export default function HScroll({ children, count, label }: { children: React.Re
   const [idx, setIdx] = useState(0)
 
   useEffect(() => {
-    const mq = window.matchMedia('(min-width: 1024px) and (prefers-reduced-motion: no-preference)')
+    const mq = window.matchMedia('(min-width: 1024px) and (orientation: landscape) and (prefers-reduced-motion: no-preference)')
     const sync = () => setOn(mq.matches)
     sync()
     mq.addEventListener('change', sync)

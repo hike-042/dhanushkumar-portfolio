@@ -126,7 +126,7 @@ export default function Hero() {
       onMouseMove={disableMouseParallax ? undefined : onMouseMove}
       onMouseLeave={disableMouseParallax ? undefined : onMouseLeave}
       style={{
-        minHeight: '100vh',
+        minHeight: 'min(100vh, 1000px)',
         display: 'flex',
         alignItems: 'center',
         padding: 'clamp(88px, 14vh, 140px) clamp(20px, 5vw, 72px) clamp(60px, 8vh, 96px)',

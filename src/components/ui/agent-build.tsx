@@ -70,6 +70,9 @@ export default function AgentBuild({ containerRef, waitForIntro = false, grid = 
   const [boxes, setBoxes] = useState<Box[]>([])
   const [cursors, setCursors] = useState<Cursor[]>(() => AGENTS.map(() => ({ x: -60, y: -60, visible: false })))
   const [busy, setBusy] = useState(false)
+  // Phones: stacked layouts put many blocks in a row, so the build starts
+  // before a block scrolls in and runs at double speed. Nothing waits empty.
+  const [k] = useState(() => (typeof window !== 'undefined' && window.matchMedia('(max-width: 767px), (pointer: coarse)').matches ? 0.5 : 1))
 
   useEffect(() => {
     const root = containerRef.current
@@ -153,9 +156,9 @@ export default function AgentBuild({ containerRef, waitForIntro = false, grid = 
       later(() => {
         setBoxes(bs => [...bs, box])
         if (wire && !el.hasAttribute('data-built')) el.setAttribute('data-agent-phase', 'wire')
-      }, TRAVEL)
-      later(() => reveal(el), TRAVEL + ship)
-      later(() => setBoxes(bs => bs.filter(b => b.key !== box.key)), TRAVEL + ship + BOX_LINGER)
+      }, TRAVEL * k)
+      later(() => reveal(el), (TRAVEL + ship) * k)
+      later(() => setBoxes(bs => bs.filter(b => b.key !== box.key)), (TRAVEL + ship) * k + BOX_LINGER)
     }
 
     const pump = () => {
@@ -171,7 +174,7 @@ export default function AgentBuild({ containerRef, waitForIntro = false, grid = 
       build(el)
       // a backlog (fast scroll) drains faster so nothing waits long
       const gap = queue.length > 4 ? 90 : queue.length > 1 ? 170 : 240
-      later(pump, gap)
+      later(pump, gap * k)
     }
 
     const start = () => {
@@ -188,7 +191,7 @@ export default function AgentBuild({ containerRef, waitForIntro = false, grid = 
           })
           if (fresh.length && !pumping) pump()
         },
-        { rootMargin: '0px 0px -12% 0px', threshold: 0.01 },
+        { rootMargin: k < 1 ? '0px 0px 30% 0px' : '0px 0px -12% 0px', threshold: 0.01 },
       )
       targets.forEach(el => io!.observe(el))
     }
@@ -218,7 +221,7 @@ export default function AgentBuild({ containerRef, waitForIntro = false, grid = 
         el.setAttribute('data-built', 'true')
       })
     }
-  }, [containerRef, waitForIntro])
+  }, [containerRef, waitForIntro, k])
 
   return (
     <div className="agent-layer" aria-hidden="true">
@@ -258,8 +261,8 @@ export default function AgentBuild({ containerRef, waitForIntro = false, grid = 
           initial={false}
           animate={{ x: cursors[i].x, y: cursors[i].y, opacity: cursors[i].visible ? 1 : 0 }}
           transition={{
-            x: { duration: TRAVEL / 1000, ease },
-            y: { duration: TRAVEL / 1000, ease },
+            x: { duration: (TRAVEL * k) / 1000, ease },
+            y: { duration: (TRAVEL * k) / 1000, ease },
             opacity: { duration: 0.2 },
           }}
           style={{ ['--agent' as string]: a.color }}

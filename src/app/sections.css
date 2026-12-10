@@ -1207,7 +1207,7 @@ html:not(.dark) .lab-status.is-done { color: #15803d; }
 
 /* beliefs: card stack turned by scroll */
 .bs { position: relative; margin-top: 8px; }
-.bs-pin { position: sticky; top: 0; height: 100vh; height: 100svh; display: flex; flex-direction: column; justify-content: center; gap: 22px; padding-top: 64px; box-sizing: border-box; }
+.bs-pin { position: sticky; top: var(--pin-top, 72px); display: flex; flex-direction: column; gap: 22px; box-sizing: border-box; }
 .bs-head { display: flex; align-items: center; justify-content: space-between; width: min(680px, 100%); margin: 0 auto; font-size: .72rem; color: var(--text-3); }
 .bs-head b { color: var(--accent); font-weight: 500; }
 .bs-ctrl { display: flex; gap: 8px; }
@@ -1816,8 +1816,8 @@ html.at-footer .btt, html.at-footer .cmdk-trigger { opacity: 0 !important; trans
 .mq-sep.is-dim { color: var(--line); }
 
 /* ── MANIFESTO (scroll-scrubbed) ───────────────────────────── */
-.mn { position: relative; height: 240vh; display: block; width: 100%; padding: 0 !important; }
-.mn-pin { position: sticky; top: 0; height: 100vh; height: 100svh; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; gap: 28px; width: 100%; max-width: 1100px; margin: 0 auto; padding: 72px 24px 0; box-sizing: border-box; }
+.mn { position: relative; display: block; width: 100%; padding: 0 !important; margin: clamp(56px, 9vh, 110px) 0; box-sizing: content-box; }
+.mn-pin { position: sticky; top: var(--pin-top, 72px); display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; width: 100%; max-width: 1100px; margin: 0 auto; padding: 0 24px; box-sizing: border-box; }
 .mn-kicker { display: inline-flex; align-items: center; gap: 10px; font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--text-3); }
 .mn-kicker i { width: 28px; height: 1px; background: var(--accent); }
 .mn-text { margin: 0; font-size: clamp(1.9rem, 4.2vw, 3.6rem); line-height: 1.14; letter-spacing: -.015em; color: var(--text); font-weight: 400; }
@@ -1825,8 +1825,7 @@ html.at-footer .btt, html.at-footer .cmdk-trigger { opacity: 0 !important; trans
 .mn-w.is-hot { font-style: italic; color: var(--accent); }
 .mn-bar { display: block; height: 2px; width: min(260px, 40%); background: var(--line); border-radius: 2px; overflow: hidden; }
 .mn-bar i { display: block; height: 100%; background: var(--accent); }
-@media (max-width: 640px) { .mn { height: 200vh; } }
-@media (prefers-reduced-motion: reduce) { .mn { height: auto; } .mn-pin { position: relative; height: auto; padding: 96px 24px; } }
+@media (prefers-reduced-motion: reduce) { .mn { height: auto !important; } .mn-pin { position: relative; } }
 
 /* ── PROJECTS: PINNED HORIZONTAL SCROLL (wide screens) ─────── */
 .hs.is-on { position: relative; width: 100vw; margin-left: calc(50% - 50vw); }
@@ -1915,3 +1914,24 @@ html.at-footer .btt, html.at-footer .cmdk-trigger { opacity: 0 !important; trans
 .rp { display: inline-block; white-space: nowrap; }
 .rp-l { display: inline-block; will-change: transform; transition: color .3s, text-shadow .3s; }
 .rp-l.is-near:not(.gradient-text) { color: var(--accent); text-shadow: 0 0 24px rgba(var(--accent-rgb), .45); }
+
+/* ── FOOTER SKILL PIT (physics) ────────────────────────────── */
+.pit { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.pit-pill {
+  position: absolute; left: 0; top: 0;
+  display: none; padding: 10px 18px; border-radius: 999px;
+  font-size: clamp(.72rem, 1.1vw, .9rem); letter-spacing: .02em; white-space: nowrap; line-height: 1.2;
+  color: var(--text); background: color-mix(in srgb, var(--bg-card, #151515) 82%, var(--text) 6%);
+  border: 1px solid var(--line);
+  box-shadow: 0 10px 24px -12px rgba(0,0,0,.6);
+  pointer-events: auto; touch-action: none; user-select: none; cursor: grab;
+  will-change: transform;
+}
+.pit-pill.is-in { display: block; }
+.pit-pill.is-hot { background: var(--accent); color: #0b0f0c; border-color: transparent; }
+.pit-pill.is-held { cursor: grabbing; box-shadow: 0 18px 36px -14px rgba(0,0,0,.7); }
+html:not(.dark) .pit-pill:not(.is-hot) { background: #fff; box-shadow: 0 10px 22px -14px rgba(0,0,0,.35); }
+.ft-pit-hint { justify-self: end; align-self: end; font-size: .64rem; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); margin-bottom: 10px; }
+.ft-inner { grid-template-rows: auto 1fr auto auto; }
+@media (prefers-reduced-motion: reduce) { .ft-pit-hint { display: none; } }
+@media (max-width: 640px) { .pit-pill { padding: 7px 13px; font-size: .7rem; } }

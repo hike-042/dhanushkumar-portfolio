@@ -543,7 +543,7 @@ body {
 /* ── HERO MIN HEIGHT — 100svh with 100vh fallback ───────────── */
 /* inline style sets 100vh; this upgrades it when svh is supported */
 @supports (min-height: 100svh) {
-  #hero { min-height: 100svh; }
+  #hero { min-height: min(100svh, 1000px) !important; }
 }
 
 /* ── SCROLL HINT (hero bottom arrow) ────────────────────────── */
@@ -1624,3 +1624,7 @@ html:not(.dark) .flow-node.kind-human.is-done .flow-node-tag { color: #b7791f; }
     pointer-events: none;
   }
 }
+
+/* Nothing inside the page may push it wider than the screen (rotated cards,
+   sliding circles, fanned decks). clip, unlike hidden, keeps sticky pins working. */
+.scroll-skew-shell { overflow-x: clip; }

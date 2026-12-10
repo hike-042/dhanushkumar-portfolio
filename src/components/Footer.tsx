@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion, useMotionValue, useScroll, useTransform, type MotionValue } from 'framer-motion'
 import { smoothScrollTo } from './ui/smooth-scroll'
+import SkillPit from './ui/skill-pit'
 
 const EMAIL = 'official.dhanushkumar.r@gmail.com'
 const NAME = 'Dhanush.'
@@ -43,6 +44,8 @@ function Letter({ ch, i, n, progress }: { ch: string; i: number; n: number; prog
    wrapper). As it is uncovered the giant name rises letter by letter. */
 export default function Footer() {
   const ref = useRef<HTMLElement>(null)
+  const fixedRef = useRef<HTMLDivElement>(null)
+  const wordRef = useRef<HTMLDivElement>(null)
   const time = useClock()
   // 0 when the footer's top meets the bottom of the screen, 1 when it is fully uncovered.
   const { scrollY } = useScroll()
@@ -73,7 +76,7 @@ export default function Footer() {
 
   return (
     <footer ref={ref} className="ft" aria-label="Footer">
-      <div className="ft-fixed">
+      <div ref={fixedRef} className="ft-fixed">
         <motion.div className="ft-inner" style={{ y: innerY }}>
           <div className="ft-top">
             <div>
@@ -92,7 +95,8 @@ export default function Footer() {
             </nav>
           </div>
 
-          <div className="ft-word font-fraunces" aria-label="Dhanush">
+          <span className="ft-pit-hint font-mono" aria-hidden="true">psst, the skills are throwable</span>
+          <div ref={wordRef} className="ft-word font-fraunces" aria-label="Dhanush">
             {letters.map((ch, i) => (
               <Letter key={i} ch={ch} i={i} n={letters.length} progress={scrollYProgress} />
             ))}
@@ -109,6 +113,7 @@ export default function Footer() {
             </button>
           </div>
         </motion.div>
+        <SkillPit hostRef={fixedRef} wordRef={wordRef} progress={scrollYProgress} />
         <motion.div className="ft-shade" style={{ opacity: shade }} aria-hidden="true" />
       </div>
     </footer>

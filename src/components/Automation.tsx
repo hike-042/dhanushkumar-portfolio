@@ -97,7 +97,7 @@ const PRINCIPLES = [
 ]
 
 // Pin the canvas only where it fits on screen beside the page header.
-const PIN_QUERY = '(min-width: 900px) and (min-height: 760px)'
+const PIN_QUERY = '(min-width: 900px) and (min-height: 760px) and (orientation: landscape)'
 function subscribePin(cb: () => void) {
   const mq = window.matchMedia(PIN_QUERY)
   mq.addEventListener('change', cb)

@@ -1,7 +1,8 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
-import { motion, useMotionValue, useScroll, useTransform, type MotionValue } from 'framer-motion'
+import { useRef } from 'react'
+import { motion, useReducedMotion, useTransform, type MotionValue } from 'framer-motion'
+import { usePin } from './ui/use-pin'
 
 /* Scroll-scrubbed statement: the block pins to the screen and each word
    lights up as you scroll, so the reader's own scrolling "reads" it. */
@@ -27,35 +28,16 @@ function Word({ text, hot, i, n, progress }: { text: string; hot: boolean; i: nu
 
 export default function Manifesto() {
   const ref = useRef<HTMLElement>(null)
-  const { scrollY } = useScroll()
-  const progress = useMotionValue(0)
-
-  useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      progress.set(1)
-      return
-    }
-    const measure = () => {
-      const el = ref.current
-      if (!el) return
-      const r = el.getBoundingClientRect()
-      const span = Math.max(1, r.height - window.innerHeight)
-      progress.set(Math.max(0, Math.min(1, -r.top / span)))
-    }
-    measure()
-    const unsub = scrollY.on('change', measure)
-    window.addEventListener('resize', measure)
-    return () => {
-      unsub()
-      window.removeEventListener('resize', measure)
-    }
-  }, [scrollY, progress])
+  const pinRef = useRef<HTMLDivElement>(null)
+  const reduced = useReducedMotion()
+  // Holds for about one screen of scrolling, capped so tall screens don't drag on.
+  const { progress } = usePin(ref, pinRef, { perVh: 1.05, max: 900, lead: 0.3, enabled: !reduced })
 
   const bar = useTransform(progress, [0, 1], ['0%', '100%'])
 
   return (
     <section ref={ref} className="mn" aria-label="What I do, in one paragraph">
-      <div className="mn-pin">
+      <div ref={pinRef} className="mn-pin">
         <span className="mn-kicker font-mono">
           <i /> the short version
         </span>
