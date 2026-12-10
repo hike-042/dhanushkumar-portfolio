@@ -36,7 +36,6 @@ function Shots({ photos, label }: { photos?: { src: string; w: number; h: number
 /* Which photo belongs to which piece of work. */
 const PH = {
   team: { src: '/gallery/photo8.jpg', w: 1600, h: 1200 },
-  classroom: { src: '/gallery/photo1.jpg', w: 2048, h: 1152 },
   mic: { src: '/gallery/photo3.jpg', w: 1280, h: 1920 },
   stage: { src: '/gallery/photo4.jpg', w: 2048, h: 1536 },
   group: { src: '/gallery/photo2.jpg', w: 2048, h: 1536 },
@@ -117,7 +116,6 @@ const CAMPUS = [
     org: 'PES University',
     duration: 'Aug 2025 – Nov 2025',
     line: 'Ran sessions on variables, loops and conditionals; mentored students and reviewed their code.',
-    photos: [PH.classroom],
   },
   {
     logo: 'pes',
