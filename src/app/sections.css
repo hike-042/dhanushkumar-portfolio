@@ -2071,3 +2071,6 @@ html.can-unveil .hl.is-lit { background-size: 100% 40%; }
 .edu-card:hover .xp-shot img { transform: scale(1.04); }
 .pv-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 40%; transition: transform .8s var(--ease); }
 .pj-card:hover .pv-photo img { transform: scale(1.04); }
+.xp-shot.is-pano { grid-column: 1 / -1; }
+.xp-shot.is-pano img { object-position: center; }
+.xp-shot.is-pano + .xp-shot:last-child { grid-column: 1 / -1; aspect-ratio: 16 / 9; }
