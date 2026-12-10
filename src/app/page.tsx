@@ -12,6 +12,7 @@ import Automation from '@/components/Automation'
 import Contact from '@/components/Contact'
 import Persona from '@/components/Persona'
 import Gallery from '@/components/Gallery'
+import Lens from '@/components/Lens'
 import ScrollSkew from '@/components/ui/scroll-skew'
 import Footer from '@/components/Footer'
 import Manifesto from '@/components/Manifesto'
@@ -44,7 +45,7 @@ export default function Home() {
         <Persona />
         <Divider />
         <Gallery />
-        <Divider />
+        <Lens />
         <Contact />
       </ScrollSkew>
 
