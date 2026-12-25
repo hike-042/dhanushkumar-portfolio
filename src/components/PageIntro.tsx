@@ -1,9 +1,11 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 
 /*
- * Loader, on every page load.
+ * Loader, once per browser session (a script in layout.tsx marks <html> with
+ * intro-seen before first paint on later loads, and CSS hides the loader).
  *
  * Progress is real: the display fonts, the images on the first screen and
  * the window load event each count towards it, and a status line says what
@@ -14,9 +16,10 @@ import { useEffect, useRef, useState } from 'react'
  * page's agent build starts.
  */
 
-const MIN_MS = 1300 // never flash: the counter can't outrun this
+const MIN_MS = 600 // never flash: the counter can't outrun this
+const EASE_MS = 130 // counter smoothing; it needs about 4.6x this, so keep it within MIN_MS
 const MAX_MS = 8000 // never stuck: give up waiting and continue
-const HOLD_MS = 650 // show the finished title card before leaving
+const HOLD_MS = 200 // show the finished title card before leaving
 const LEAVE_MS = 1300 // curtain: seam draws, halves part, page settles
 
 type Phase = 'ssr' | 'play' | 'leave' | 'done'
@@ -44,8 +47,12 @@ export default function PageIntro() {
   useEffect(() => {
     const html = document.documentElement
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (reduced) {
-      requestAnimationFrame(() => setPhase('done'))
+    if (reduced || html.classList.contains('intro-seen')) {
+      requestAnimationFrame(() => {
+        // remove the loader first, then release the build crew waiting on it
+        flushSync(() => setPhase('done'))
+        window.dispatchEvent(new Event('intro-leave'))
+      })
       return
     }
 
@@ -186,7 +193,7 @@ export default function PageIntro() {
       const timedOut = t > MAX_MS
       const target = timedOut ? 1 : progress()
       // ease towards real progress (frame-rate independent), never ahead of the minimum time
-      shown += (target - shown) * (1 - Math.exp(-dt / 220))
+      shown += (target - shown) * (1 - Math.exp(-dt / EASE_MS))
       if (target === 1 && 1 - shown < 0.01) shown = 1
       const p01 = Math.min(shown, t / MIN_MS)
       draw(p01, t)
@@ -203,6 +210,11 @@ export default function PageIntro() {
       }
       if (finishedAt && now - finishedAt > HOLD_MS) {
         setPhase('leave')
+        try {
+          sessionStorage.setItem('intro-seen', '1')
+        } catch {
+          // storage blocked: the intro just plays again next time
+        }
         // the page behind settles from zoomed-and-dim as the curtain parts
         html.classList.add('is-revealing')
         html.classList.remove('is-loading')

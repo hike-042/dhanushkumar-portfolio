@@ -119,6 +119,12 @@ export default function RootLayout({
 })();`,
           }}
         />
+        {/* The intro plays once per browser session; hide it before first paint after that. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{if(sessionStorage.getItem('intro-seen'))document.documentElement.classList.add('intro-seen')}catch(e){}`,
+          }}
+        />
       </head>
       <body suppressHydrationWarning>
         <a href="#main" className="skip-link">
