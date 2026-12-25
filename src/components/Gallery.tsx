@@ -28,10 +28,31 @@ const STORY_MS = 4200
 function Stories() {
   const [idx, setIdx] = useState(0)
   const [paused, setPaused] = useState(false)
+  const [near, setNear] = useState(false)
   const reduced = useReducedMotion()
+  const rootRef = useRef<HTMLDivElement>(null)
   const startX = useRef<number | null>(null)
   const n = photos.length
   const go = useCallback((d: number) => setIdx(i => (i + d + n) % n), [n])
+
+  // Photos wait until the reader is some way down the page (8000px is about ten
+  // seconds of fast scrolling on a slow phone), so they never hold up the page load
+  // (and the loading screen with it). Watch the parent: this block starts clipped
+  // shut (data-unveil), which an IntersectionObserver reads as invisible.
+  useEffect(() => {
+    const el = rootRef.current?.parentElement
+    if (!el) return
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return
+        setNear(true)
+        io.disconnect()
+      },
+      { rootMargin: '8000px 0px' },
+    )
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
 
   useEffect(() => {
     if (paused || reduced) return
@@ -53,10 +74,10 @@ function Stories() {
   }
 
   return (
-    <div className="st cf" onKeyDown={onKey} data-unveil>
+    <div ref={rootRef} className="st cf" onKeyDown={onKey} data-unveil>
       <div className="st-backdrop" aria-hidden="true">
         <AnimatePresence initial={false}>
-          <motion.img key={idx} src={photos[idx]} alt="" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.8 }} />
+          <motion.img key={idx} loading={near ? undefined : 'lazy'} src={photos[idx]} alt="" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.8 }} />
         </AnimatePresence>
       </div>
 
@@ -106,9 +127,10 @@ function Stories() {
                 src={src}
                 alt={isCur ? `Gallery photo ${i + 1} of ${n}` : ''}
                 draggable={false}
-                loading={a > 1 ? 'lazy' : undefined}
+                loading={near && a <= 1 ? undefined : 'lazy'}
+                fetchPriority={isCur ? 'high' : undefined}
               />
-              {isCur && !reduced && <LiquidImage src={src} />}
+              {isCur && near && !reduced && <LiquidImage src={src} />}
               <span className="cf-shine" aria-hidden="true" />
 
               {isCur ? (
